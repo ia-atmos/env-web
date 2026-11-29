@@ -7,7 +7,7 @@
 #   <outdir>/atmos/ide.{html,js,wasm}    the player (ide/ide.atm)
 #   <outdir>/atmos/guide/<name>/         the player for a guide
 #   <outdir>/atmos/g/<name>/info         its mode, and the title of each step
-#   <outdir>/atmos/g/<name>/<i>/{text,code}    a step
+#   <outdir>/atmos/g/<name>/<i>/{text,code,mode}    a step
 #   <outdir>/atmos/g/<name>/<i>/main.html ...  its program, compiled
 #   <outdir>/atmos/run.cgi, guides.json  the compile server (site/run.cgi)
 #   <outdir>/atmos/run/                  what it compiled (made on the host)
@@ -51,8 +51,9 @@ def compile_step (job):
     put(os.path.join(dir, 'text'), '<h2>%s</h2>\n%s' % (serve.inline(step['title']),
         (g['intro'] + '\n' if i == 1 else '') + step['html']))
     put(os.path.join(dir, 'code'), src)
+    put(os.path.join(dir, 'mode'), step['mode'])
     put(os.path.join(dir, 'main.atm'), src)
-    flags = { 'pico': ['--pico'], 'text': ['--text'], 'web': [] }[g['mode']]
+    flags = { 'pico': ['--pico'], 'text': ['--text'], 'web': [] }[step['mode']]
     extra = []
     if g['preload']:
         extra = ['--']
@@ -110,8 +111,8 @@ def main ():
     # the first build of each mode makes its libraries (cached): alone
     first, seen = [], set()
     for j in jobs:
-        if j[0]['mode'] not in seen:
-            seen.add(j[0]['mode']); first.append(j)
+        if j[3]['mode'] not in seen:
+            seen.add(j[3]['mode']); first.append(j)
     rest = [j for j in jobs if j not in first]
     fails = 0
     def report (r):

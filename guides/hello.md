@@ -1,11 +1,14 @@
 @title Hello: your first program
-@hidden yes
 @mode text
-@base WEB:exs
+@base WEB:exs/hello
+
+Two small programs, to see the idea of Atmos, and then a choice of where
+to go. Edit the program and click **Run**; the button `>` goes to the
+next step.
 
 # Ticks
 
-@code hello.atm
+@code ticks.atm
 
 During 5 seconds, the program counts endless ticks, one per second, and then
 prints `Bye!`. Click **Run** to see it.
@@ -25,8 +28,52 @@ along.
 1. Count a tick every half second, during 3 seconds.
 2. Change only the `watching`, so that the program stops after `Tick 2`.
 
-### Next
+# Drag, click, or cancel
 
-The button `>` goes on with the tour of the language, one example at a
-time. For graphics, choose a guide of the group *Graphics* above, as
-[Birds](guide/birds/), a game in 11 steps.
+@mode pico
+@code toy.atm
+
+A square that can be dragged, or clicked, and a drag that the key
+`Escape` cancels, putting the square back. A click must not be a drag
+that did not move. This is a
+[toy problem](https://fsantanna.github.io/toy.html) of Patrick Dubroy,
+to compare ways of handling input. Try the three gestures on the
+square.
+
+A task draws the square and the text at each frame (`loop on :draw`).
+The main loop is the sequence of a gesture: it awaits a press on the
+square (`await ... until`), and then the three possible endings run side
+by side in a `par :any`. The first to end aborts the others:
+
+- the cancel awaits `Escape`, and puts the square back;
+- the drag awaits a motion and then the release, while an inner loop
+  moves the square with the mouse;
+- the click awaits the release.
+
+After a drag, the release ends both the drag and the click: the drag
+comes first, so it wins, and no variable has to remember whether the
+mouse moved. The order of the branches is the order in which they
+react, always the same.
+
+### Exercises
+
+1. Count the clicks, and show the count in the text.
+2. Cancel a drag also when it takes more than 2 seconds (`watching`, or
+   one more branch).
+
+# Next
+
+@code next.atm
+
+The two programs used the same few ideas: `await` waits for time or
+for an event, a block that ends (`watching`, `par :any`) aborts all that
+is inside it, and branches side by side react in a fixed order.
+
+From here, there are two ways to go on, and either one is a good start:
+
+- [Atmos: a tour in the language](guide/atmos/): the language, one
+  small program at a time, with the output in text.
+- *Graphics*: [Pico](guide/pico/), the graphics library, step by step,
+  and then [Birds](guide/birds/), a game in 11 steps.
+
+Both are in the choice of guides above.

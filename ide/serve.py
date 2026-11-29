@@ -13,6 +13,7 @@
 # with a text, a program and two exercises, beside the editor:
 #
 #   GET /g/<name>/info          its mode, then the title of each step, one per line
+#   GET /g/<name>/<i>/mode      the mode of a step (that of the guide, or its own)
 #   GET /g/<name>/<i>/text      the text of the step `i` (from 1), as HTML
 #   GET /g/<name>/<i>/code      its program
 #   POST /run?mode=..&guide=<name>      compiles with the files of the guide
@@ -111,6 +112,8 @@ def guide (name):
             g['steps'].append(cur)
         elif m and m.group(1) == 'code':
             cur['code'] = m.group(2).strip()
+        elif m and m.group(1) == 'mode' and cur is not None:
+            cur['mode'] = m.group(2).strip()        # a step in another mode
         elif m and m.group(1) == 'preload':
             # `@preload res`: the folder res of the base, under the name res;
             # `@preload PICO:c/res res`: a folder of a root, under a name
@@ -135,8 +138,9 @@ def guide (name):
         if spec is None:
             g['preload_from'][f] = g['base_spec'].rstrip('/') + '/' + f
     g['preload_path'] = { f: root(spec) for f, spec in g.get('preload_from', {}).items() }
-    for step in g['steps']:             # each step knows where its program is
+    for step in g['steps']:             # each step knows where its program is, and its mode
         step.setdefault('base', g['base'])
+        step.setdefault('mode', g['mode'])
     if 'prepend' in g:                  # the steps of another guide come first
         g['steps'] = guide(g['prepend'])['steps'] + g['steps']
     return g
@@ -186,11 +190,11 @@ def sourced (g):
         pos, lead = end, nxt
     g['steps'] = steps
 
-# The guides, for the choice in the page, in this order: the language,
-# then the group Graphics. A guide with `@hidden` is not offered (its
-# steps live in another one, as hello in atmos), and `@group` gathers
-# guides under a label.
-ORDER = ['atmos', 'pico', 'birds', 'rocks', 'hello']
+# The guides, for the choice in the page, in this order: the first
+# program, the language, then the group Graphics. A guide with `@hidden`
+# is not offered (its steps live in another one, with `@prepend`), and
+# `@group` gathers guides under a label.
+ORDER = ['hello', 'atmos', 'pico', 'birds', 'rocks']
 def guides ():
     names = [f[:-3] for f in os.listdir(GUIDES) if f.endswith('.md')]
     return sorted(names, key=lambda n: (ORDER.index(n) if n in ORDER else len(ORDER), n))
@@ -244,7 +248,7 @@ class Handler (SimpleHTTPRequestHandler):
             page = page.replace('<head>', '<head><base href="/"><meta id="guide" content="%s"><meta id="static" content=""><meta id="server" content="run">' % name, 1)
             page = page.replace('<option>GUIDES</option>', options(), 1)
             return self.answer(200, page, 'text/html')
-        m = re.fullmatch(r'/g/([a-z0-9-]+)/(info|(\d+)/(text|code))', path)
+        m = re.fullmatch(r'/g/([a-z0-9-]+)/(info|(\d+)/(text|code|mode))', path)
         if m:
             g = guide(m.group(1))
             if g is None:
@@ -255,6 +259,8 @@ class Handler (SimpleHTTPRequestHandler):
             if i < 1 or i > len(g['steps']):
                 return self.answer(404, 'no step')
             step = g['steps'][i-1]
+            if m.group(4) == 'mode':
+                return self.answer(200, step['mode'])
             if m.group(4) == 'code':
                 return self.answer(200, open(os.path.join(step['base'], step['code']), encoding='utf-8').read())
             text = '<h2>%s</h2>\n%s' % (inline(step['title']), step['html'])

@@ -58,7 +58,7 @@ const open = async (b, name, title, mode, n) => {
     await p.close();
 
     // atmos (text): the output of a step is the one that its text shows
-    p = await open(b, 'atmos', 'Atmos: a tour in the language', 'text', 22);
+    p = await open(b, 'atmos', 'Atmos: a tour in the language', 'text', 21);
     for (const i of [3, 13, 17]) {
         await step(p, i);
         const exp = await p.textContent('#text h3:has-text("Output") + pre');

@@ -1,0 +1,48 @@
+;; Drag, click, or cancel: a toy problem of Patrick Dubroy
+pico.open [ title="Drag, Click, or Cancel" ]
+
+var rect = ['!', x=50, y=50, w=20, h=20]
+var text = "drag or click"
+
+spawn {
+    loop on :draw {
+        pico.output.draw.rect(rect)
+        pico.output.draw.text(text, ['!', x=50, y=85, h=8])
+    }
+}
+
+loop {
+    ;; 1. a press on the rectangle
+    await :mouse.button.dn until pico.vs.pos.rect(pico.get.mouse('!'), rect)
+    val click = pico.get.mouse('!')
+    val orig  = [x=rect.x, y=rect.y]
+    set text = "..."
+
+    ;; 2. one of three gestures: the first to end aborts the others
+    par :any {
+        ;; cancel: the key Escape puts the rectangle back
+        await :key.dn until it.key == 'Escape'
+        set rect.x = orig.x
+        set rect.y = orig.y
+        set text = "cancelled"
+    } with {
+        ;; drag: a motion, then the release
+        par :any {
+            await :mouse.motion
+            set text = "dragging"
+            await :mouse.button.up
+            set text = "dragged"
+        } with {
+            loop on :mouse.motion {
+                val m = pico.get.mouse('!')
+                set rect.x = orig.x + (m.x - click.x)
+                set rect.y = orig.y + (m.y - click.y)
+            }
+        }
+    } with {
+        ;; click: the release, with no motion (it comes last: after a
+        ;; drag, the release ends the drag first)
+        await :mouse.button.up
+        set text = "clicked"
+    }
+}

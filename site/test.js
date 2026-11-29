@@ -22,7 +22,7 @@ const check = (name, got, exp) => {
 
     // atmos (text): step 1 runs as it is, and prints what its .out says
     await open('atmos');
-    check('atmos: the steps (hello and the 21 of the guide)', await p.locator('#step option').count(), 22);
+    check('atmos: the steps (the 21 of the guide)', await p.locator('#step option').count(), 21);
     check('atmos: a step as "1. Title"', (await p.locator('#step option').first().textContent()).startsWith('1. '), true);
     await p.click('#run');
     const fr = p.frameLocator('#runner');
@@ -55,12 +55,12 @@ const check = (name, got, exp) => {
     // hello (the example of the landing): runs, two exercises, and its
     // link to birds opens birds in the same page
     await open('hello');
-    check('hello: one step', await p.locator('#step option').count(), 1);
+    check('hello: three steps', await p.locator('#step option').count(), 3);
     check('hello: two exercises', await p.locator('#text h3:has-text("Exercises") + ol > li').count(), 2);
     check('hello: the mode', await p.inputValue('#mode'), 'text');
     check('hello: the mode is not shown in a guide', await p.isHidden('#mode'), true);
     check('hello: the title of the window', await p.title(), 'Try Atmos');
-    check('hello: the steps as "1. Title"', await p.locator('#step option').allTextContents(), ['1. Ticks']);
+    check('hello: the steps as "1. Title"', await p.locator('#step option').allTextContents(), ['1. Ticks', '2. Drag, click, or cancel', '3. Next']);
     // the columns are dragged by their borders
     const w0 = (await p.locator('#text').boundingBox()).width;
     const g = await p.locator('#grip-a').boundingBox();
@@ -71,7 +71,7 @@ const check = (name, got, exp) => {
     const w1 = (await p.locator('#text').boundingBox()).width;
     check('hello: the text column was widened by dragging', Math.abs(w1 - (w0 + 120)) < 4, true);
     check('hello: the logo goes to the landing', [new URL(await p.locator('#home').evaluate(a => a.href)).pathname, await p.locator('#home img').evaluate(i => i.naturalWidth > 0)], ['/', true]);
-    check('hello: the guides, in order', await p.locator('#guides option').evaluateAll(os => os.map(o => o.value)), ['atmos', 'pico', 'birds']);
+    check('hello: the guides, in order', await p.locator('#guides option').evaluateAll(os => os.map(o => o.value)), ['hello', 'atmos', 'pico', 'birds']);
     await p.click('#run');
     await fr.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
     check('hello: the output', (await fr.locator('#out').textContent()).trim().split('\n'), ['Tick 0', 'Tick 1', 'Tick 2', 'Tick 3', 'Tick 4', 'Bye!']);
@@ -95,6 +95,19 @@ const check = (name, got, exp) => {
     await p.waitForFunction(() => document.getElementById('runner').getAttribute('src') === 'about:blank');
     check('hello: stop', await p.getAttribute('#runner', 'src'), 'about:blank');
 
+    // step 2 is in the mode pico: a canvas
+    await p.selectOption('#step', '2');
+    await p.waitForFunction(() => document.getElementById('text').dataset.step === '2');
+    check('hello: step 2 in the mode pico', await p.inputValue('#mode'), 'pico');
+    await p.click('#run');
+    await fr.locator('canvas').waitFor({ timeout: 20000 });
+    check('hello: step 2 has a canvas', await fr.locator('canvas').count(), 1);
+    // step 3 is in the mode text again, and offers the next guides
+    await p.selectOption('#step', '3');
+    await p.waitForFunction(() => document.getElementById('text').dataset.step === '3');
+    check('hello: step 3 in the mode text', await p.inputValue('#mode'), 'text');
+    check('hello: step 3 offers the guides', await p.locator('#text a').evaluateAll(as => as.map(a => new URL(a.href).pathname)),
+          ['/atmos/guide/atmos/', '/atmos/guide/pico/', '/atmos/guide/birds/']);
     await p.click('#text a:has-text("Birds")');
     await p.waitForFunction(() => document.getElementById('text').dataset.step === '1');
     check('hello: the link to birds', new URL(p.url()).pathname, '/atmos/guide/birds/');

@@ -1,0 +1,4 @@
+;; what the two programs used: time, events, and blocks that end
+print "await   : waits for time or for an event"
+print "watching: aborts a block, with all inside it"
+print "par :any: the first to end aborts the others"
