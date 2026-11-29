@@ -1,0 +1,9 @@
+pico.open()
+pico.set.scene [
+    target = ['%', x=0.7, y=0.7, w=0.5, h=0.5],     ;; where the world goes in the window
+    clip   = ['%', x=0.5, y=0.5, w=0.6, h=0.6],     ;; where drawing has effect
+]
+
+loop on :draw {
+    pico.output.draw.image("res/open.png", ['%', x=0.5, y=0.5, w=0.8, h=0.8])
+}

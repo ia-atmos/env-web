@@ -1,0 +1,12 @@
+pico.open()
+
+spawn {
+    loop on :draw {
+        pico.set.pencil [ color=:red ]
+        pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
+    }
+}
+;; the key S saves a picture of the window, which the page downloads
+loop on :key.dn [key='S'] {
+    pico.output.screenshot(pico.layer.window, "picture.png")
+}

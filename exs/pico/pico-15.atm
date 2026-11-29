@@ -1,0 +1,11 @@
+pico.open()
+
+loop i in (1,5) {
+    ;; a scene: its text lives in the block of the turn of the loop
+    pin txt = pico.layer.text [ dim=['!', h=70], text=tostring(i) ]
+    watching 500ms {
+        loop on :draw {
+            pico.output.draw.layer(txt, ['%', x=0.5, y=0.5, h=0.7])
+        }
+    }
+}   ;; `txt` is released at the end of each turn

@@ -1,0 +1,8 @@
+pico.open()
+
+loop on :draw {
+    pico.output.draw.pixel [ '!', x=50, y=50 ]
+    pico.output.draw.rect  [ '!', x=20, y=20, w=30, h=30 ]
+    pico.output.draw.line(['!', x=60, y=65], ['!', x=90, y=90])
+    pico.output.draw.oval  [ '!', x=75, y=25, w=30, h=20 ]
+}

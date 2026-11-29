@@ -1,0 +1,2 @@
+pico.open()         ;; a world of 100x100 pixels, in a window of 500x500
+await false         ;; the program, and its window, stay alive

@@ -6,7 +6,22 @@
 <body>
 <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
 <script>
-var Module = { canvas: document.getElementById('canvas') };
+var Module = { canvas: document.getElementById('canvas'), preRun: [] };
+// A picture that the program saves (pico.output.screenshot) is in the
+// memory of the page: when its file is closed, the page downloads it.
+Module.preRun.push(() => {
+    const close = FS.close;
+    FS.close = function (s) {
+        const r = close.apply(this, arguments);
+        if ((s.flags & 3) && /\.(png|bmp)$/i.test(s.path || '')) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([FS.readFile(s.path)], { type: 'image/png' }));
+            a.download = s.path.split('/').pop();
+            a.click();
+        }
+        return r;
+    };
+});
 Module.canvas.focus();
 // When the program ends, SDL closes its window and sets the canvas to
 // 0x0: the size is kept, so that the last picture stays on the page.

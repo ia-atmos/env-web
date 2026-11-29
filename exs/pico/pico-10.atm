@@ -1,0 +1,20 @@
+pico.open()
+var n = 0           ;; the pixels of the circle drawn so far
+
+spawn {
+    loop on :draw {
+        loop i in (1,n) {
+            val rad = i * math.pi / 180
+            pico.output.draw.pixel [ '%',
+                x = 0.5 + 0.3*math.cos(rad),
+                y = 0.5 + 0.3*math.sin(rad),
+            ]
+        }
+    }
+}
+
+loop i in (1,360) {
+    set n = i
+    await 10ms
+}
+await false

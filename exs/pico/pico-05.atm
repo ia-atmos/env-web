@@ -1,0 +1,28 @@
+pico.open()
+pin font = pico.font.load("res/DejaVuSans.ttf")
+
+val _ = :black
+val o = :blue
+val x = :silver
+val PI = [
+    [_,_,_,o,o,o,o,_,_,_],
+    [_,o,o,o,o,o,o,o,o,_],
+    [_,o,x,x,x,x,x,x,o,_],
+    [o,o,o,x,o,o,x,o,o,o],
+    [o,o,o,x,o,o,x,o,o,o],
+    [o,o,o,x,o,o,x,o,o,o],
+    [o,o,o,x,o,o,x,o,o,o],
+    [_,o,o,x,o,o,x,o,o,_],
+    [_,o,o,o,o,o,o,o,o,_],
+    [_,_,_,o,o,o,o,_,_,_],
+]
+pin pi = pico.layer.pixmap [ pixels=PI ]
+
+loop on :draw {
+    pico.set.pencil [ text=[font=true] ]            ;; the built-in font
+    pico.output.draw.text("Hello", ['!', x=30, y=20, h=20])
+    pico.set.pencil [ text=[font=font] ]            ;; a font of a file
+    pico.output.draw.text("Hello", ['!', x=30, y=45, h=20])
+    pico.output.draw.image("res/open.png", ['!', x=75, y=30])
+    pico.output.draw.layer(pi, ['!', x=50, y=78, w=36])
+}

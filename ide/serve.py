@@ -112,7 +112,11 @@ def guide (name):
         elif m and m.group(1) == 'code':
             cur['code'] = m.group(2).strip()
         elif m and m.group(1) == 'preload':
-            g['preload'].append(m.group(2).strip())
+            # `@preload res`: the folder res of the base, under the name res;
+            # `@preload PICO:c/res res`: a folder of a root, under a name
+            w = m.group(2).split()
+            g['preload'].append(w[-1])
+            g.setdefault('preload_from', {})[w[-1]] = w[0] if len(w) > 1 else None
         elif m and m.group(1) in ('base', 'source'):
             g[m.group(1)] = root(m.group(2))
             g[m.group(1) + '_spec'] = m.group(2).strip()   # as written: ROOT:dir
@@ -127,6 +131,10 @@ def guide (name):
         step['html'] = md('\n'.join(step['text']))
     if 'source' in g:
         sourced(g)
+    for f, spec in g.get('preload_from', {}).items():
+        if spec is None:
+            g['preload_from'][f] = g['base_spec'].rstrip('/') + '/' + f
+    g['preload_path'] = { f: root(spec) for f, spec in g.get('preload_from', {}).items() }
     for step in g['steps']:             # each step knows where its program is
         step.setdefault('base', g['base'])
     if 'prepend' in g:                  # the steps of another guide come first
@@ -285,7 +293,7 @@ class Handler (SimpleHTTPRequestHandler):
                 extra = ['--']
                 for f in g['preload']:
                     if not os.path.exists(os.path.join(dir, f)):
-                        os.symlink(os.path.abspath(os.path.join(g['base'], f)), os.path.join(dir, f))
+                        os.symlink(os.path.abspath(g['preload_path'][f]), os.path.join(dir, f))
                     extra += ['--preload-file', f]
             try:
                 ok, err = build(flags + [os.path.join(dir, 'main.atm'), dir] + extra)

@@ -1,0 +1,13 @@
+pico.open()
+val box = ['%', x=0.5, y=0.5, w=0.4, h=0.4]
+var over = false        ;; whether the mouse is over the box
+
+spawn {
+    loop on :draw {
+        pico.set.pencil [ color=(if over => :red => :white) ]
+        pico.output.draw.rect(box)
+    }
+}
+loop on :mouse.motion {
+    set over = pico.vs.pos.rect(pico.get.mouse('%'), box)
+}

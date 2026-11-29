@@ -1,0 +1,12 @@
+pico.open()
+
+loop on :draw {
+    pico.set.pencil [ color=:white ]
+    pico.output.draw.pixel [ '%', x=0.5, y=0.5 ]    ;; the reference position
+    pico.set.pencil [ color=pico.color.alpha(:red,   0x80) ]
+    pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:NW ]
+    pico.set.pencil [ color=pico.color.alpha(:green, 0x80) ]
+    pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:C ]
+    pico.set.pencil [ color=pico.color.alpha(:blue,  0x80) ]
+    pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:SE ]
+}

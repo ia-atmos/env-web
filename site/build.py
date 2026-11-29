@@ -59,7 +59,7 @@ def compile_step (job):
         for f in g['preload']:
             link = os.path.join(dir, f)
             if not os.path.exists(link):
-                os.symlink(os.path.abspath(os.path.join(g['base'], f)), link)
+                os.symlink(os.path.abspath(g['preload_path'][f]), link)
             extra += ['--preload-file', f]
     ok, err = serve.build(flags + [os.path.join(dir, 'main.atm'), dir] + extra)
     for f in g['preload']:
@@ -93,7 +93,7 @@ def main ():
     for name in GUIDES:
         g = serve.guide(name)
         # for the compile server: what an edited program of the guide needs
-        known[name] = { 'mode': g['mode'], 'base': g.get('base_spec'), 'preload': g['preload'] }
+        known[name] = { 'mode': g['mode'], 'preload': [[f, g['preload_from'][f]] for f in g['preload']] }
         n = len(g['steps'])
         put(os.path.join(OUT, 'g', name, 'info'), serve.info(g))
         put(os.path.join(OUT, 'guide', name, 'index.html'),

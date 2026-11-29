@@ -1,0 +1,20 @@
+pico.open()
+
+pin flag = pico.layer.empty [ dim=['!', w=300, h=200] ]
+pico.set.layer(flag)
+pico.set.pencil [ color=[ r=0x00, g=0x2B, b=0x7F ] ]
+pico.output.draw.rect [ '%', x=0.00, y=0, w=0.33, h=1, anchor=:NW ]
+pico.set.pencil [ color=[ r=0xFC, g=0xD1, b=0x16 ] ]
+pico.output.draw.rect [ '%', x=0.33, y=0, w=0.34, h=1, anchor=:NW ]
+pico.set.pencil [ color=[ r=0xCE, g=0x11, b=0x26 ] ]
+pico.output.draw.rect [ '%', x=0.67, y=0, w=0.33, h=1, anchor=:NW ]
+pico.set.effect [                   ;; how the flag is composed
+    flip   = :horizontal,
+    rotate = [angle=30, anchor=:C],
+    alpha  = 0xC0,
+]
+pico.set.layer(pico.layer.world)
+
+loop on :draw {
+    pico.output.draw.layer(flag, ['%', x=0.5, y=0.5, w=0.6])
+}

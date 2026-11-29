@@ -1,0 +1,19 @@
+pico.open()
+var p = ['!', x=50, y=50]     ;; where the last click was
+
+spawn {
+    loop on :draw {
+        pico.set.pencil [ color=:yellow ]
+        pico.output.draw.rect [ '!', x=p.x, y=p.y, w=10, h=10 ]
+    }
+}
+
+par {
+    loop e on :mouse.button.dn {
+        set p = pico.get.mouse('!')
+    }
+} with {
+    loop e on :key.dn {
+        print("key:", e.key)        ;; in the console of the browser
+    }
+}

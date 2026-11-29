@@ -1,0 +1,11 @@
+pico.open()
+pico.set.effect [ color=:yellow ]       ;; the background, at each clear
+
+loop on :draw {
+    pico.set.pencil [ color=:red ]
+    pico.output.draw.rect [ '!', x=50, y=50, w=50, h=50 ]
+    pico.set.pencil [ color=0xCCCCCC ]                      ;; 0xRRGGBB
+    pico.output.draw.rect [ '!', x=20, y=20, w=10, h=10 ]
+    pico.set.pencil [ color=[ '%', r=0, g=0.5, b=0, a=0.5 ] ]  ;; r,g,b,a in 0-1
+    pico.output.draw.rect [ '!', x=80, y=80, w=30, h=30 ]
+}

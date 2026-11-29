@@ -1,0 +1,21 @@
+pico.open()
+var src = ['%', x=0.5, y=0.5, w=1, h=1]    ;; the visible region of the world
+
+spawn {
+    loop on :draw {
+        pico.output.draw.image("res/open.png", ['%', x=0.5, y=0.5, w=0.5, h=0.5])
+    }
+}
+
+;; keys: + and - zoom, the arrows scroll (click on the picture first)
+loop e on :key.dn {
+    match e.key {
+        '='     => { set src.w = src.w / 2 ; set src.h = src.h / 2 }
+        '-'     => { set src.w = src.w * 2 ; set src.h = src.h * 2 }
+        'Left'  => { set src.x = src.x - 0.1 }
+        'Right' => { set src.x = src.x + 0.1 }
+        'Up'    => { set src.y = src.y - 0.1 }
+        'Down'  => { set src.y = src.y + 0.1 }
+    }
+    pico.set.scene [ source=src ]
+}

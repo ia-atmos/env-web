@@ -133,11 +133,10 @@ def main ():
     args = { 'pico': ['--pico'], 'text': ['--text'], 'web': [] }[mode] + [os.path.join(dir, 'main.atm'), dir]
     links = []
     if g and g.get('preload'):
-        r, _, sub = g['base'].partition(':')
-        base = os.path.join(roots[r], sub)
         args.append('--')
-        for p in g['preload']:
-            os.symlink(os.path.join(base, p), os.path.join(dir, p))
+        for p, spec in g['preload']:        # a name, and where it is: ROOT:dir
+            r, _, sub = spec.partition(':')
+            os.symlink(os.path.join(roots[r], sub), os.path.join(dir, p))
             links.append(os.path.join(dir, p))
             args += ['--preload-file', p]
     try:

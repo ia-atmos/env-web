@@ -1,0 +1,24 @@
+pico.open()
+
+;; the 16 frames of a sprite sheet of 4x4: down, up, right, left
+pin frames = pico.layer.images [
+    path="img/walk.png", sheet=['#', w=4, h=4],
+]
+val right = [ 8, 9, 10, 11 ]
+var f = 0               ;; the current frame (0 to 3)
+var x = 0               ;; the position of the walker
+
+spawn {
+    loop on :draw {
+        pico.output.draw.layer(frames@(right@f), ['%', x=x, y=0.5, w=0.2])
+    }
+}
+par {
+    loop on 150ms {                 ;; the steps of the legs
+        set f = (f + 1) % 4
+    }
+} with {
+    loop us on :clock {             ;; the walk: a third of the screen per second
+        set x = (x + ((us/1000000) / 3)) % 1
+    }
+}
