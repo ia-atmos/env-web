@@ -137,7 +137,7 @@ The site at https://ceu-lang.org/new/ is made here:
   papers; `site/build.py` builds the whole site, with every step of the
   guides already compiled, so it is only static files.
 - [`guides/`](guides/): the text and the exercises of each guide; the
-  programs come from [`exs/`](exs/), `env-pico/exs/birds/` and
+  programs come from [`exs/`](exs/) (`hello/`, `pico/`, `rocks/`), `env-pico/exs/birds/` and
   `lang/doc/guide.md`.
 - [`ide/`](ide/): the player of the guides and a simple IDE, written in
   Atmos over the DOM. `python3 ide/serve.py` serves it with a compile
