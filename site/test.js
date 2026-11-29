@@ -133,7 +133,7 @@ const check = (name, got, exp) => {
         const r = href && await p.request.get(href);
         check(page + ': the icon', [!!href, r && r.status()], [true, 200]);
     }
-    check('/atmos/ goes to GitHub', (await (await p.request.get(BASE + '/atmos/')).text()).includes('url=https://github.com/ia-atmos/lang'), true);
+    check('/atmos/ goes to the landing', (await (await p.request.get(BASE + '/atmos/')).text()).includes('url=../"'), true);
     check('/favicon.ico', (await p.request.get(BASE + '/favicon.ico')).status(), 200);
 
     // the landing page and the page of Atmos: every local link and image exists
