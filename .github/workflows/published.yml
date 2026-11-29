@@ -62,7 +62,7 @@ jobs:
               case "$repo" in
                   env-web)  dir=.;            spec=". :(exclude).claude :(exclude).github :(exclude)tst :(exclude)README.md :(exclude)Makefile :(exclude).gitignore" ;;
                   lang)     dir=../lang;      spec="src rt Makefile doc/guide.md tst/guide" ;;
-                  env-pico) dir=../env-pico;  spec="pico.atm c/src exs/birds exs/rocks" ;;
+                  env-pico) dir=../env-pico;  spec="pico.atm c/src c/res doc/img exs/birds exs/rocks" ;;
                   *)        dir=../$repo;     spec="." ;;
               esac
               if ! git -C $dir cat-file -e "$sha^{commit}" 2>/dev/null; then
