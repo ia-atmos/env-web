@@ -71,7 +71,7 @@ const check = (name, got, exp) => {
     const w1 = (await p.locator('#text').boundingBox()).width;
     check('hello: the text column was widened by dragging', Math.abs(w1 - (w0 + 120)) < 4, true);
     check('hello: the logo goes to the landing', [new URL(await p.locator('#home').evaluate(a => a.href)).pathname, await p.locator('#home img').evaluate(i => i.naturalWidth > 0)], ['/', true]);
-    check('hello: the guides, in order', await p.locator('#guides option').evaluateAll(os => os.map(o => o.value)), ['hello', 'atmos', 'pico', 'birds']);
+    check('hello: the guides, in order', await p.locator('#guides option').evaluateAll(os => os.map(o => o.value)), ['hello', 'atmos', 'pico', 'birds', 'rocks']);
     await p.click('#run');
     await fr.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
     check('hello: the output', (await fr.locator('#out').textContent()).trim().split('\n'), ['Tick 0', 'Tick 1', 'Tick 2', 'Tick 3', 'Tick 4', 'Bye!']);
@@ -107,7 +107,7 @@ const check = (name, got, exp) => {
     await p.waitForFunction(() => document.getElementById('text').dataset.step === '3');
     check('hello: step 3 in the mode text', await p.inputValue('#mode'), 'text');
     check('hello: step 3 offers the guides', await p.locator('#text a').evaluateAll(as => as.map(a => new URL(a.href).pathname)),
-          ['/atmos/guide/atmos/', '/atmos/guide/pico/', '/atmos/guide/birds/']);
+          ['/atmos/guide/atmos/', '/atmos/guide/pico/', '/atmos/guide/birds/', '/atmos/guide/rocks/']);
     await p.click('#text a:has-text("Birds")');
     await p.waitForFunction(() => document.getElementById('text').dataset.step === '1');
     check('hello: the link to birds', new URL(p.url()).pathname, '/atmos/guide/birds/');
@@ -159,6 +159,20 @@ const check = (name, got, exp) => {
     await p.waitForFunction(() => (document.getElementById('runner').getAttribute('src') || '').startsWith('run/'), null, { timeout: 180000 });
     await fr.locator('canvas').waitFor({ timeout: 20000 });
     check('pico: an edited step runs', [await fr.locator('canvas').count(), await p.textContent('#log')], [1, '']);
+
+    // rocks: the complete game (step 9) starts with Enter
+    await open('rocks');
+    check('rocks: the steps', await p.locator('#step option').count(), 9);
+    await p.selectOption('#step', '9');
+    await p.waitForFunction(() => document.getElementById('text').dataset.step === '9');
+    await p.click('#run');
+    await fr.locator('canvas').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(2500);
+    await fr.locator('canvas').click();
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(1000);
+    if (SHOTS) await p.screenshot({ path: SHOTS + '/site-rocks-9.png' });
+    check('rocks: step 9 runs', [await fr.locator('canvas').count(), await p.textContent('#log')], [1, '']);
 
     // the icon, on every kind of page
     for (const page of ['/', '/atmos/guide/atmos/']) {

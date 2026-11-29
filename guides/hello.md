@@ -73,7 +73,8 @@ From here, there are two ways to go on, and either one is a good start:
 
 - [Atmos: a tour in the language](guide/atmos/): the language, one
   small program at a time, with the output in text.
-- *Graphics*: [Pico](guide/pico/), the graphics library, step by step,
-  and then [Birds](guide/birds/), a game in 11 steps.
+- *Graphics*: [Pico](guide/pico/), the graphics library, step by step;
+  then [Birds](guide/birds/), a game in 11 steps; and
+  [Rocks](guide/rocks/), a full game for two players.
 
 Both are in the choice of guides above.

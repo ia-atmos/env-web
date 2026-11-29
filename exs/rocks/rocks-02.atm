@@ -1,0 +1,119 @@
+;; Rocks!, step 2: a ship
+
+;; The window, of 640x480 pixels.
+pico.open()
+pico.set.app [ title="The Battle of Ships" ]
+pico.set.dim ['!', w=640, h=480]
+
+;; ---------------------------------------------------------------------------
+;; CONSTANTS
+
+;; The ships: their frames (one per direction), their acceleration, and
+;; their maximum speed (in fractions of the screen per second).
+val SHIP_FRAMES   = 4
+val SHIP_ACC      = 0.1
+val SHIP_VEL_MAX  = [ '%', x=0.4, y=0.4 ]
+
+;; The ship: its parameters (a table, so that another ship can come).
+val V = [
+    l = [
+        tag  = :L,                              ;; the tag of the ship
+        pos  = 0.1,                             ;; its initial x
+        ctl  = [                                ;; its keys
+            move  = [ l='A', r='D', u='W', d='S' ],
+            frame = [ l=0, r=1, u=2, d=3 ],     ;; the frame of each move
+        ],
+        lim  = [ '%', x1=0.025, x2=0.45 ],      ;; its limits: half of the screen
+        img  = "imgs/ship-L.gif",
+    ],
+]
+
+;; ---------------------------------------------------------------------------
+;; HELPERS
+
+;; `v` kept between `min` and `max`.
+func between (min, v, max) {
+    ifs {
+        v < min => min
+        v > max => max
+        else    => v
+    }
+}
+
+;; ---------------------------------------------------------------------------
+;; SHIPS
+
+;; The frames of each ship, by the name of its image.
+pin ships_img = [
+    @("imgs/ship-L.gif") = pico.layer.images [
+        path  = "imgs/ship-L.gif",
+        sheet = ['#', w=1, h=SHIP_FRAMES],
+    ],
+]
+
+;; A ship: its keys accelerate it, and the clock moves it.
+task Ship (V) {
+    val frames = ships_img@(V.img)
+    val vel  = [x=0,y=0]
+    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
+
+    ;; the keys: the acceleration, and the last key down (for its frame)
+    var acc = [x=0,y=0]
+    var key
+    spawn {
+        par {
+            loop it on :key.dn {
+                match it.key {
+                    V.ctl.move.l => set acc.x = -SHIP_ACC
+                    V.ctl.move.r => set acc.x =  SHIP_ACC
+                    V.ctl.move.u => set acc.y = -SHIP_ACC
+                    V.ctl.move.d => set acc.y =  SHIP_ACC
+                }
+                set key = it.key
+            }
+        } with {
+            loop on :key.up {
+                set key = nil
+                set acc = [x=0,y=0]
+            }
+        }
+    }
+
+    ;; drawn and moved, forever
+    par {
+        loop on :draw {
+            val frame = match key {
+                V.ctl.move.l => V.ctl.frame.l
+                V.ctl.move.r => V.ctl.frame.r
+                V.ctl.move.u => V.ctl.frame.u
+                V.ctl.move.d => V.ctl.frame.d
+                else => 0
+            }
+            pico.output.draw.layer(frames@frame, rect)
+        }
+    } with {
+        loop us on :clock {
+            val dt = us / 1000000
+            set vel.x = between(-SHIP_VEL_MAX.x, vel.x+(acc.x*dt), SHIP_VEL_MAX.x)
+            set vel.y = between(-SHIP_VEL_MAX.y, vel.y+(acc.y*dt), SHIP_VEL_MAX.y)
+            set rect.x = between(V.lim.x1, rect.x+(vel.x*dt), V.lim.x2)
+            set rect.y = between(0.04, rect.y+(vel.y*dt), 0.96)
+        }
+    }
+}
+
+;; ---------------------------------------------------------------------------
+;; MAIN
+
+;; The background: the first task, so it is drawn first, under the rest.
+spawn {
+    val p = [ '%', x=0.5, y=0.5 ]
+    loop on :draw {
+        pico.output.draw.image("res/bg.png", p)
+    }
+}
+
+;; The ship.
+spawn Ship(V.l)
+
+await false

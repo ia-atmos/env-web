@@ -1,0 +1,357 @@
+;; Rocks!, step 8: the score
+
+;; The window, of 640x480 pixels.
+pico.open()
+pico.set.app [ title="The Battle of Ships" ]
+pico.set.dim ['!', w=640, h=480]
+
+;; Another game at each run.
+math.randomseed(os.time())
+
+;; ---------------------------------------------------------------------------
+;; CONSTANTS
+
+;; The ships: their frames (one per direction), their acceleration, and
+;; their maximum speed (in fractions of the screen per second).
+val SHIP_FRAMES   = 4
+val SHIP_ACC      = 0.1
+val SHIP_VEL_MAX  = [ '%', x=0.4, y=0.4 ]
+
+;; The shots: a small yellow rectangle.
+val SHOT_COLOR    = [ r=0xFF, g=0xFF, b=0x88 ]
+
+;; The meteors: their frames, and the longest wait before one moves.
+val METEOR_FRAMES = 6
+val METEOR_AWAIT  = 5000
+
+;; The ships: the same task, with these parameters.
+val V = [
+    l = [
+        tag  = :L,                              ;; the tag of the ship
+        pos  = 0.1,                             ;; its initial x
+        ctl  = [                                ;; its keys
+            move  = [ l='A', r='D', u='W', d='S' ],
+            frame = [ l=0, r=1, u=2, d=3 ],     ;; the frame of each move
+            shot  = 'Left Shift',
+        ],
+        lim  = [ '%', x1=0.025, x2=0.45 ],      ;; its limits: half of the screen
+        shot = [ tag=:l, x=1 ],                 ;; its shots: tag, direction
+        img  = "imgs/ship-L.gif",
+    ],
+    r = [
+        tag  = :R,
+        pos  = 0.9,
+        ctl  = [
+            move  = [ l='Left', r='Right', u='Up', d='Down' ],
+            frame = [ l=1, r=0, u=2, d=3 ],
+            shot  = 'Right Shift',
+        ],
+        lim  = [ '%', x1=0.55, x2=0.975 ],
+        shot = [ tag=:r, x= -1 ],
+        img  = "imgs/ship-R.gif",
+    ],
+]
+
+;; ---------------------------------------------------------------------------
+;; HELPERS
+
+;; `v` kept between `min` and `max`.
+func between (min, v, max) {
+    ifs {
+        v < min => min
+        v > max => max
+        else    => v
+    }
+}
+
+;; 1 or -1, at random.
+func random_signal () {
+    if (math.random(0,1) == 1) => 1 => -1
+}
+
+;; A simple physics: moves `rect` by `vel` (per second), at each step of
+;; the clock, and terminates when it leaves the screen.
+task Move_T (rect, vel) {
+    watching until (out_of_screen()) {
+        loop us on :clock {
+            val dt = us / 1000000
+            set rect.x = rect.x + (vel.x * dt)
+            set rect.y = rect.y + (vel.y * dt)
+        }
+    } where {
+        out_of_screen = func () {
+            ifs {
+                rect.x < 0 => true
+                rect.x > 1 => true
+                rect.y < 0 => true
+                rect.y > 1 => true
+                else       => false
+            }
+        }
+    }
+}
+
+;; ---------------------------------------------------------------------------
+;; METEORS
+
+;; The frames of a meteor, which turns while it moves.
+pin meteors_img = pico.layer.images [
+    path  = "imgs/meteor.gif",
+    sheet = ['#', w=METEOR_FRAMES, h=1],
+]
+
+;; A meteor: from the top or the bottom, at a random x, with a random
+;; speed. It waits a moment, then crosses the screen, and ends when it
+;; leaves it, or when it collides.
+task Meteor () {
+    val y_sig = random_signal()
+    val vx = (math.random()/5) * random_signal()
+    val vy = (math.random()/5) * y_sig
+    var frame = 0
+
+    ;; where it is, seen by the others in `pub`
+    val rect = [ '%', x=x, y=y, w=0.075, h=0.075 ] where {
+        x = math.random()
+        y = if y_sig==1 => 0 => 1
+    }
+    set pub = [ tag=:M, rect=rect ]
+
+    par :any {
+        ;; its life: a wait, then a move or a collision
+        val dt = math.random(1, METEOR_AWAIT)
+        await (dt * 1ms)
+        par :any {
+            await Move_T(rect, [x=vx,y=vy])
+        } with {
+            await :collided
+            pico.output.sound "snds/meteor.wav"
+        }
+    } with {
+        ;; its picture
+        loop on :draw {
+            pico.output.draw.layer(meteors_img@frame, rect)
+        }
+    } with {
+        ;; its turn: a frame for each 50 of its way
+        val v = ((vx->math.pow(2)) + (vy->math.pow(2))) --> math.pow(1/2)
+        var x = 0
+        loop us on :clock {
+            set x = x + (v * (us/1000))
+            set frame = (x//50) % METEOR_FRAMES
+        }
+    }
+}
+
+;; ---------------------------------------------------------------------------
+;; SHOTS
+
+;; A shot: from `pos`, in the direction of its ship, with the vertical
+;; speed of the ship. It ends when it leaves the screen, or collides.
+task Shot (V, pos, vy) {
+    pico.output.sound "snds/shot.wav"
+    val rect = [ '%', x=pos.x, y=pos.y, w=0.02, h=0.01 ]
+    set pub = [ tag=V.tag, rect=rect ]
+    par :any {
+        await :collided
+    } with {
+        await Move_T(rect, [x=V.x*0.33, y=vy])
+    } with {
+        loop on :draw {
+            pico.set.pencil [ color=SHOT_COLOR ]
+            pico.output.draw.rect(rect)
+        }
+    }
+}
+
+;; ---------------------------------------------------------------------------
+;; SHIPS
+
+;; The frames of each ship, by the name of its image.
+pin ships_img = [
+    @("imgs/ship-L.gif") = pico.layer.images [
+        path  = "imgs/ship-L.gif",
+        sheet = ['#', w=1, h=SHIP_FRAMES],
+    ],
+    @("imgs/ship-R.gif") = pico.layer.images [
+        path  = "imgs/ship-R.gif",
+        sheet = ['#', w=1, h=SHIP_FRAMES],
+    ],
+]
+
+;; A ship: its keys accelerate it and shoot (in the pool `shots`), the
+;; clock moves it, and it explodes when it collides. It returns its tag.
+task Ship (V, shots) {
+    val frames = ships_img@(V.img)
+    val vel  = [x=0,y=0]
+    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
+    set pub  = [ tag=V.tag, rect=rect ]
+
+    ;; the keys: the acceleration, and the last key down (for its frame)
+    var acc = [x=0,y=0]
+    var key
+    spawn {
+        par {
+            loop it on :key.dn {
+                match it.key {
+                    V.ctl.shot   => spawn @shots Shot(V.shot, ['%',x=rect.x,y=rect.y], vel.y)
+                    V.ctl.move.l => set acc.x = -SHIP_ACC
+                    V.ctl.move.r => set acc.x =  SHIP_ACC
+                    V.ctl.move.u => set acc.y = -SHIP_ACC
+                    V.ctl.move.d => set acc.y =  SHIP_ACC
+                }
+                set key = it.key
+            }
+        } with {
+            loop on :key.up {
+                set key = nil
+                set acc = [x=0,y=0]
+            }
+        }
+    }
+
+    ;; alive: drawn and moved, until it collides
+    watching :collided {
+        par {
+            loop on :draw {
+                val frame = match key {
+                    V.ctl.move.l => V.ctl.frame.l
+                    V.ctl.move.r => V.ctl.frame.r
+                    V.ctl.move.u => V.ctl.frame.u
+                    V.ctl.move.d => V.ctl.frame.d
+                    else => 0
+                }
+                pico.output.draw.layer(frames@frame, rect)
+            }
+        } with {
+            loop us on :clock {
+                val dt = us / 1000000
+                set vel.x = between(-SHIP_VEL_MAX.x, vel.x+(acc.x*dt), SHIP_VEL_MAX.x)
+                set vel.y = between(-SHIP_VEL_MAX.y, vel.y+(acc.y*dt), SHIP_VEL_MAX.y)
+                set rect.x = between(V.lim.x1, rect.x+(vel.x*dt), V.lim.x2)
+                set rect.y = between(0.04, rect.y+(vel.y*dt), 0.96)
+            }
+        }
+    }
+
+    ;; dead: an explosion, a red circle that grows for 100ms
+    watching 100ms {
+        var d = 0
+        par {
+            loop us on :clock {
+                set d = d + ((us/1000)/500)
+            }
+        } with {
+            loop on :draw {
+                pico.set.pencil [ color=:red ]
+                pico.output.draw.oval [ '%', x=rect.x, y=rect.y, w=d, h=d ]
+            }
+        }
+    }
+
+    pub.tag
+}
+
+;; ---------------------------------------------------------------------------
+;; BATTLE
+
+;; A battle: two ships, their shots and the meteors, each in a pool, until
+;; a ship is destroyed. It returns the tag of the winner. The pools free
+;; their tasks as they end, and all of them end with the battle.
+task Battle () {
+    pin meteors = tasks()           ;; all the meteors
+    pin shots_l = tasks(3)          ;; at most 3 shots of each ship
+    pin shots_r = tasks(3)
+    pin ships   = tasks(2)          ;; the two ships
+    spawn @ships Ship(V.l, shots_l)
+    spawn @ships Ship(V.r, shots_r)
+
+    ;; the gameplay, until a ship ends: `s` is its tag
+    val _, s = watching :any ships {
+        par {
+            ;; a new meteor from time to time
+            loop {
+                val dt = math.random(1000, 5000)
+                await (dt * 1ms)
+                spawn @meteors Meteor()
+            }
+        } with {
+            ;; at each step, each pair of objects that collide (but a ship
+            ;; and its own shots, or two meteors) receives :collided
+            loop on :clock {
+                pin ts = [] ++ ships ++ shots_l ++ shots_r ++ meteors
+                loop _,t1 in ts {
+                    loop _,t2 in ts {
+                        val no = (
+                            (t1 == t2) ||
+                            ((t1.pub.tag==:R) && (t2.pub.tag==:r)) ||
+                            ((t1.pub.tag==:r) && (t2.pub.tag==:R)) ||
+                            ((t1.pub.tag==:L) && (t2.pub.tag==:l)) ||
+                            ((t1.pub.tag==:l) && (t2.pub.tag==:L)) ||
+                            ((t1.pub.tag==:M) && (t2.pub.tag==:M))
+                        )
+                        if (!no) && pico.vs.rect.rect(t1.pub.rect, t2.pub.rect) {
+                            emit @t1 :collided
+                            emit @t2 :collided
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    pico.output.sound "snds/explosion.wav"
+
+    ;; the winner is the other one
+    match s {
+        :L => :R
+        :R => :L
+    }
+}
+
+;; ---------------------------------------------------------------------------
+;; MAIN
+
+;; The background: the first task, so it is drawn first, under the rest.
+spawn {
+    val p = [ '%', x=0.5, y=0.5 ]
+    loop on :draw {
+        pico.output.draw.image("res/bg.png", p)
+    }
+}
+
+;; The points of each player: they outlive the battles, so they are
+;; outside the main loop.
+val points = [ L=0, R=0 ]
+spawn {
+    val l = [ '%', x=0.1, y=0.9, h=0.075 ]
+    val r = [ '%', x=0.9, y=0.9, h=0.075 ]
+    loop on :draw {
+        pico.set.pencil [ color=:white ]
+        pico.output.draw.text(tostring(points.L), l)
+        pico.output.draw.text(tostring(points.R), r)
+    }
+}
+
+;; The main loop: a message until Enter, then a battle, and again.
+loop {
+    ;; the message blinks (500ms on, 500ms off) until Enter
+    watching :key.dn [key=:Return] {
+        loop {
+            watching 500ms {
+                val p = [ '%', x=0.5, y=0.5, h=0.075 ]
+                loop on :draw {
+                    pico.set.pencil [ color=:white ]
+                    pico.output.draw.text("= PRESS ENTER TO START =", p)
+                }
+            }
+            await 500ms
+        }
+    }
+    pico.output.sound "snds/start.wav"
+
+    ;; the winner of the battle gets a point, and a second later the loop
+    ;; starts over
+    val winner = await Battle()
+    set points@winner = points@winner + 1
+    await 1s
+}

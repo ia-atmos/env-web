@@ -1,0 +1,17 @@
+;; Rocks!, step 1: the background
+
+;; The window, of 640x480 pixels.
+pico.open()
+pico.set.app [ title="The Battle of Ships" ]
+pico.set.dim ['!', w=640, h=480]
+
+;; The background: the first task, so it is drawn first, under the rest.
+spawn {
+    val p = [ '%', x=0.5, y=0.5 ]
+    loop on :draw {
+        pico.output.draw.image("res/bg.png", p)
+    }
+}
+
+;; The program lives forever: the window stays open.
+await false
