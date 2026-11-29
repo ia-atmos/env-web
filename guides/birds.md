@@ -1,4 +1,5 @@
 @title Birds: playing with graphics
+@group Graphics
 @mode pico
 @base PICO:exs/birds
 @preload res

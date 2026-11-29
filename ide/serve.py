@@ -127,6 +127,10 @@ def guide (name):
         step['html'] = md('\n'.join(step['text']))
     if 'source' in g:
         sourced(g)
+    for step in g['steps']:             # each step knows where its program is
+        step.setdefault('base', g['base'])
+    if 'prepend' in g:                  # the steps of another guide come first
+        g['steps'] = guide(g['prepend'])['steps'] + g['steps']
     return g
 
 # The steps of a guide from its source: the text before an example leads
@@ -174,15 +178,31 @@ def sourced (g):
         pos, lead = end, nxt
     g['steps'] = steps
 
-# The guides, for the choice in the page: the path of the tutorial first.
-ORDER = ['hello', 'birds', 'atmos']
+# The guides, for the choice in the page, in this order: the language,
+# then the group Graphics. A guide with `@hidden` is not offered (its
+# steps live in another one, as hello in atmos), and `@group` gathers
+# guides under a label.
+ORDER = ['atmos', 'pico', 'birds', 'rocks', 'hello']
 def guides ():
     names = [f[:-3] for f in os.listdir(GUIDES) if f.endswith('.md')]
     return sorted(names, key=lambda n: (ORDER.index(n) if n in ORDER else len(ORDER), n))
 
 def options ():
-    return ''.join('<option value="%s">%s</option>' % (n, html.escape(guide(n)['title']))
-                   for n in guides())
+    out, group = [], None
+    for n in guides():
+        g = guide(n)
+        if g.get('hidden'):
+            continue
+        if g.get('group') != group:
+            if group:
+                out.append('</optgroup>')
+            group = g.get('group')
+            if group:
+                out.append('<optgroup label="%s">' % html.escape(group))
+        out.append('<option value="%s">%s</option>' % (n, html.escape(g['title'])))
+    if group:
+        out.append('</optgroup>')
+    return ''.join(out)
 
 # What the player needs to know of a guide: its mode, and the title of each
 # step (without its number, as `3.1.` of a section or `1.` of birds, which
@@ -228,7 +248,7 @@ class Handler (SimpleHTTPRequestHandler):
                 return self.answer(404, 'no step')
             step = g['steps'][i-1]
             if m.group(4) == 'code':
-                return self.answer(200, open(os.path.join(g['base'], step['code']), encoding='utf-8').read())
+                return self.answer(200, open(os.path.join(step['base'], step['code']), encoding='utf-8').read())
             text = '<h2>%s</h2>\n%s' % (inline(step['title']), step['html'])
             if i == 1:
                 text = g['intro'] + '\n' + text

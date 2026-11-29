@@ -47,7 +47,7 @@ def put (path, text):
 def compile_step (job):
     g, name, i, step = job
     dir = os.path.join(OUT, 'g', name, str(i))
-    src = open(os.path.join(g['base'], step['code']), encoding='utf-8').read()
+    src = open(os.path.join(step['base'], step['code']), encoding='utf-8').read()
     put(os.path.join(dir, 'text'), '<h2>%s</h2>\n%s' % (serve.inline(step['title']),
         (g['intro'] + '\n' if i == 1 else '') + step['html']))
     put(os.path.join(dir, 'code'), src)

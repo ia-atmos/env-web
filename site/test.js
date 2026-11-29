@@ -22,7 +22,7 @@ const check = (name, got, exp) => {
 
     // atmos (text): step 1 runs as it is, and prints what its .out says
     await open('atmos');
-    check('atmos: the steps', await p.locator('#step option').count(), 21);
+    check('atmos: the steps (hello and the 21 of the guide)', await p.locator('#step option').count(), 22);
     check('atmos: a step as "1. Title"', (await p.locator('#step option').first().textContent()).startsWith('1. '), true);
     await p.click('#run');
     const fr = p.frameLocator('#runner');
@@ -71,7 +71,7 @@ const check = (name, got, exp) => {
     const w1 = (await p.locator('#text').boundingBox()).width;
     check('hello: the text column was widened by dragging', Math.abs(w1 - (w0 + 120)) < 4, true);
     check('hello: the logo goes to the landing', [new URL(await p.locator('#home').evaluate(a => a.href)).pathname, await p.locator('#home img').evaluate(i => i.naturalWidth > 0)], ['/', true]);
-    check('hello: the guides, in order', await p.locator('#guides option').evaluateAll(os => os.map(o => o.value)), ['hello', 'birds', 'atmos']);
+    check('hello: the guides, in order', await p.locator('#guides option').evaluateAll(os => os.map(o => o.value)), ['atmos', 'birds']);
     await p.click('#run');
     await fr.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
     check('hello: the output', (await fr.locator('#out').textContent()).trim().split('\n'), ['Tick 0', 'Tick 1', 'Tick 2', 'Tick 3', 'Tick 4', 'Bye!']);
@@ -127,7 +127,7 @@ const check = (name, got, exp) => {
     check('birds: the canvas is near the top', box.y - vp.y >= 4 && box.y - vp.y <= 20, true);
 
     // the icon, on every kind of page
-    for (const page of ['/', '/atmos/guide/hello/']) {
+    for (const page of ['/', '/atmos/guide/atmos/']) {
         await p.goto(BASE + page);
         const href = await p.evaluate(() => { const l = document.querySelector('link[rel~=icon]'); return l && l.href; });
         const r = href && await p.request.get(href);

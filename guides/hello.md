@@ -1,4 +1,5 @@
 @title Hello: your first program
+@hidden yes
 @mode text
 @base WEB:exs
 
@@ -24,11 +25,8 @@ along.
 1. Count a tick every half second, during 3 seconds.
 2. Change only the `watching`, so that the program stops after `Tick 2`.
 
-### Where to go next
+### Next
 
-1. [Birds](guide/birds/): playing with graphics, in 11 steps. The
-   fastest way to see the features of Atmos, one at a time.
-   **Recommended.**
-2. [Guide](guide/atmos/): a tour in the language, one step for each
-   example of its documentation.
-3. Rocks: a full game (soon).
+The button `>` goes on with the tour of the language, one example at a
+time. For graphics, choose a guide of the group *Graphics* above, as
+[Birds](guide/birds/), a game in 11 steps.

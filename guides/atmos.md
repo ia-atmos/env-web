@@ -1,13 +1,15 @@
-@title Guide: a tour in the language
+@title Atmos: a tour in the language
 @mode text
+@prepend hello
 @source ATMOS:doc/guide.md
 @base ATMOS:tst/guide
 @link https://github.com/ia-atmos/lang/blob/main/doc/
 
-The text and the programs of this guide are those of `doc/guide.md` of
-[the compiler](https://github.com/ia-atmos/lang), one step for each of
-its examples: this file only adds the exercises, under the name of each
-example.
+A tour of Atmos, one small program at a time. The first one counts
+ticks; the next ones follow the guide of the language
+([`doc/guide.md`](https://github.com/ia-atmos/lang/blob/main/doc/guide.md)),
+one step for each of its examples. Each step has two exercises: edit the
+program and click **Run**. The button `>` goes to the next step.
 
 # 01-tasks
 
