@@ -58,8 +58,8 @@ const open = async (b, name, title, mode, n) => {
     await p.close();
 
     // atmos (text): the output of a step is the one that its text shows
-    p = await open(b, 'atmos', 'Atmos: a tour in the language', 'text', 21);
-    for (const i of [3, 13, 17]) {
+    p = await open(b, 'atmos', 'Atmos: a tour in the language', 'text', 8);
+    for (const i of [1, 4, 8]) {
         await step(p, i);
         const exp = await p.textContent('#text h3:has-text("Output") + pre');
         const src = await p.getAttribute('#runner', 'src');
@@ -70,7 +70,7 @@ const open = async (b, name, title, mode, n) => {
         // in the IDE the program is `main.atm`, whatever its name in the guide
         const got = (await f.locator('#out').textContent()).replace(/main\.atm/g, 'NAME.atm');
         check('atmos: step ' + i + ' prints what its text shows', got, exp.replace(/[\w-]+\.atm/g, 'NAME.atm'));
-        if (SHOTS && i === 13) await p.screenshot({ path: SHOTS + '/guide-atmos.png' });
+        if (SHOTS && i === 4) await p.screenshot({ path: SHOTS + '/guide-atmos.png' });
     }
     check('atmos: no page error', p.errs, []);
     await p.close();

@@ -22,7 +22,7 @@ const check = (name, got, exp) => {
 
     // atmos (text): step 1 runs as it is, and prints what its .out says
     await open('atmos');
-    check('atmos: the steps (the 21 of the guide)', await p.locator('#step option').count(), 21);
+    check('atmos: the steps (one per program of the guide)', await p.locator('#step option').count(), 8);
     check('atmos: a step as "1. Title"', (await p.locator('#step option').first().textContent()).startsWith('1. '), true);
     await p.click('#run');
     const fr = p.frameLocator('#runner');

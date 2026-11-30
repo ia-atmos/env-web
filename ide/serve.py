@@ -145,15 +145,26 @@ def guide (name):
         g['steps'] = guide(g['prepend'])['steps'] + g['steps']
     return g
 
-# The steps of a guide from its source: the text before an example leads
-# to it, and the text after its output, up to the next title or to the
-# paragraph that introduces the next example (it ends with a colon), is
-# about it.
+# The steps of a guide from its source: one step for each visible
+# program, a marker `<!-- <dir>/NAME.atm -->` and a fenced block. Its
+# output is in a hidden comment `<!-- <dir>/NAME.out ... -->` (or in the
+# file NAME.out of the base). A hidden program (`<!-- <dir>/NAME.atm`,
+# with the program inside the comment) is not a step, and no comment is
+# shown. The text before a program leads to it, and the text after it,
+# up to the next title or to the paragraph that introduces the next
+# program (it ends with a colon), is about it.
 def sourced (g):
     exs = { s['title']: s['html'] for s in g['steps'] }
     src = open(g['source'], encoding='utf-8').read()
     src = src[src.index('\n# 1.'):]         # after the table of contents
-    mark = re.compile(r'(?ms)^<!-- \S*?([\w-]+)\.atm -->\s*^```\n(.*?)^```\s*^Output:\s*^```\n(.*?)^```[ \t]*$')
+    mark = re.compile(r'(?ms)^<!-- \S*?([\w-]+)\.atm -->\s*^```\n(.*?)^```[ \t]*$')
+    outs = dict(re.findall(r'(?ms)^<!-- \S*?([\w-]+)\.out\n(.*?)^-->', src))
+    hide = lambda t: re.sub(r'(?s)<!--.*?-->[ \t]*\n?', '', t)
+    def output (name):
+        if name in outs:
+            return outs[name]
+        f = os.path.join(g['base'], name + '.out')
+        return open(f, encoding='utf-8').read() if os.path.exists(f) else None
     steps, pos, lead, title, seen = [], 0, '', '', {}
     ms = list(mark.finditer(src))
     for i, m in enumerate(ms):
@@ -163,7 +174,7 @@ def sourced (g):
             title = hs[-1]
         seen[title] = seen.get(title, 0) + 1
         end = ms[i+1].start() if i+1 < len(ms) else len(src)
-        rest = src[m.end():end]
+        rest = hide(src[m.end():end])
         h = re.search(r'(?m)^#+ ', rest)
         ending = ''
         if i+1 == len(ms):                          # the last one keeps the ending
@@ -172,17 +183,18 @@ def sourced (g):
         elif h:
             trail, nxt = rest[:h.start()], rest[h.start():]
         else:
-            # same section: the next example starts at the first paragraph
+            # same section: the next program starts at the first paragraph
             # that ends with a colon
             blks = re.split(r'(\n\s*\n)', rest)
             k = next((j for j in range(0, len(blks), 2) if blks[j].rstrip().endswith(':')), len(blks))
             trail, nxt = ''.join(blks[:k]), ''.join(blks[k:])
+        out = output(m.group(1))
         steps.append({
             'title': title if seen[title] == 1 else '%s (%d)' % (title, seen[title]),
             'code':  m.group(1) + '.atm',
             # the title of the step is shown apart
-            'html':  md(re.sub(r'(?m)^#+ %s\s*$' % re.escape(title), '', lead), g['link'])
-                     + '\n<h3>Output</h3>\n<pre>%s</pre>\n' % html.escape(m.group(3), quote=False)
+            'html':  md(re.sub(r'(?m)^#+ %s\s*$' % re.escape(title), '', hide(lead)), g['link'])
+                     + ('\n<h3>Output</h3>\n<pre>%s</pre>\n' % html.escape(out, quote=False) if out is not None else '')
                      + md(trail, g['link'])
                      + ('\n<h3>Exercises</h3>\n' + exs[m.group(1)] if m.group(1) in exs else '')
                      + md(ending, g['link']),
