@@ -15,7 +15,7 @@ val SHIP_ACC      = 0.1
 val SHIP_VEL_MAX  = [ '%', x=0.4, y=0.4 ]
 
 ;; The ship: its parameters (a table, so that another ship can come).
-val V = [
+val CFG = [
     l = [
         tag  = :L,                              ;; the tag of the ship
         pos  = 0.1,                             ;; its initial x
@@ -114,6 +114,6 @@ spawn {
 }
 
 ;; The ship.
-spawn Ship(V.l)
+spawn Ship(CFG.l)
 
 await false

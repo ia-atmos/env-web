@@ -6,22 +6,32 @@
 # The result is <outdir>/<prog>.html (with its .js and .wasm), to be
 # served over HTTP. <outdir> is `out` by default.
 #
-# With no option, the program runs over the DOM, with `web.atm` included.
-# If <prog>.html exists beside the program, it is the page (it must have
-# the line `{{{ SCRIPT }}}` where the program is loaded); otherwise the
-# page is empty, and the program creates its elements.
+# The program is translated to C by atmos, with the environment of its
+# mode (`atmos --env=<dir>/ --emit=c:<dir>`), and the C is built by emcc,
+# with the runtime of Atmos built by emcc as well (kept in .cache/).
 #
-# With `--pico`, the program runs over pico, on a canvas, with `pico.atm`
-# included, from a checkout of https://github.com/ia-atmos/env-pico in
-# PICO (`../env-pico` by default), which is built here for the browser
-# (its `__EMSCRIPTEN__` parts). The files that the program reads go in
-# the flags of emcc, as in `-- --preload-file imgs`.
+# With no option, the program runs over the DOM, in the environment
+# `env/web/`. If <prog>.html exists beside the program, it is the page (it
+# must have the line `{{{ SCRIPT }}}` where the program is loaded);
+# otherwise the page is empty, and the program creates its elements.
 #
-# With `--text`, the program runs with the default environment, which
-# only deals with time (`clock.atm`), and what it prints is the page.
+# With `--pico`, the program runs over pico, on a canvas, in the
+# environment of a checkout of https://github.com/ia-atmos/env-pico in
+# PICO (`../env-pico` by default), whose library is built here for the
+# browser (its `__EMSCRIPTEN__` parts). The files that the program reads
+# go in the flags of emcc, as in `-- --preload-file imgs`.
+#
+# With `--text`, the program runs in `env/text/`, which only deals with
+# time, as the default environment of Atmos, and what it prints is the
+# page.
 #
 # It needs `emcc` (Emscripten) in the PATH and a built checkout of
 # https://github.com/ia-atmos/lang in ATMOS (`../lang` by default).
+#
+# (atmos with `cc=[bin="emcc"]` in the env.cfg of these environments
+# could build the page alone, but it links the runtime that `make` built
+# with the native C compiler, and the env.cfg of env-pico asks pkg-config
+# for the native SDL: so the C is built here.)
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 ATMOS=${ATMOS:-$HERE/../lang}
@@ -48,7 +58,7 @@ fi
 NAME=$(basename "$SRC" .atm)
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
-OPT=${ATMOS_CFLAGS:--O2}
+OPT=${EMCC_OPT:--O2}
 
 # The runtime and pico are compiled once per optimization level, into
 # .cache/, and again when one of their sources changes.
@@ -61,7 +71,7 @@ lib () {
     L=$CACHE/$1.a
     F=$2
     shift 2
-    if [ -f "$L" ] && [ -z "$(find "$@" "$ATMOS/rt" -newer "$L" -name '*.[ch]' | head -1)" ]; then
+    if [ -f "$L" ] && [ -z "$(find "$@" "$ATMOS/src/runtime" -newer "$L" -name '*.[ch]' | head -1)" ]; then
         return
     fi
     D=$CACHE/$(basename "$L" .a).o
@@ -74,34 +84,47 @@ lib () {
 }
 
 SDL='-sUSE_SDL=2 -sUSE_SDL_IMAGE=2 -sUSE_SDL_TTF=2 -sUSE_SDL_MIXER=2 -sUSE_SDL_GFX=2'
-RT=$(ls "$ATMOS"/rt/*.c | grep -v '/main\.c$')
-lib rt "-I$ATMOS/rt" $RT
+RTD=$ATMOS/src/runtime
+RT=$(ls "$RTD"/*.c | grep -v '/main\.c$')
+lib rt "-I$RTD" $RT
+
+# atm <env dir>: the C of the program, in $OUT/c/ (one .c per module)
+atm () {
+    rm -rf "$OUT/c"
+    "$ATMOS/atmos" --env="$1" --emit=c:"$OUT/c" "$NAME.atm" > /dev/null
+}
 
 if [ "$MODE" = "web" ]; then
     # compiled in its directory: an error names the file only
     cd "$(dirname "$SRC")"
     PAGE=$PWD/$NAME.html
     [ -f "$PAGE" ] || PAGE=$HERE/page.html
-    "$ATMOS/atmos" -c -e "$HERE/web.atm" "$NAME.atm" > "$OUT/$NAME.c"
-    emcc $OPT -I"$ATMOS/rt" "$OUT/$NAME.c" "$ATMOS/rt/main.c" "$CACHE/rt.a" \
+    atm "$HERE/env/web/"
+    emcc $OPT -I"$RTD" "$OUT"/c/*.c "$RTD/main.c" "$CACHE/rt.a" \
         -sALLOW_MEMORY_GROWTH -sEXPORTED_FUNCTIONS=_main,_malloc,_free \
         --shell-file "$PAGE" "$@" -o "$OUT/$NAME.html"
 elif [ "$MODE" = "text" ]; then
     # compiled in its directory: an error names the file only
     cd "$(dirname "$SRC")"
-    "$ATMOS/atmos" -c -e "$HERE/clock.atm" "$NAME.atm" > "$OUT/$NAME.c"
-    emcc $OPT -I"$ATMOS/rt" "$OUT/$NAME.c" "$ATMOS/rt/main.c" "$CACHE/rt.a" \
+    atm "$HERE/env/text/"
+    emcc $OPT -I"$RTD" "$OUT"/c/*.c "$RTD/main.c" "$CACHE/rt.a" \
         -sALLOW_MEMORY_GROWTH \
         --shell-file "$HERE/page-text.html" "$@" -o "$OUT/$NAME.html"
 else
-    [ -f "$PICO/pico.atm" ] || { echo "atmos-web : pico not found : $PICO/pico.atm (set PICO=/path/to/env-pico)" >&2; exit 1; }
+    [ -f "$PICO/env.atm" ] || { echo "atmos-web : pico not found : $PICO/env.atm (set PICO=/path/to/env-pico)" >&2; exit 1; }
     lib pico "-I$PICO/c/src $SDL" "$PICO"/c/src/*.c
+    # the environment of pico for the browser: its env.atm, without its
+    # env.cfg, which is for the native SDL
+    ENV=$CACHE/env-pico
+    mkdir -p "$ENV"
+    ln -sf "$(cd "$PICO" && pwd)/env.atm" "$ENV/env.atm"
     # the program is compiled in its directory: its files are relative to it
     cd "$(dirname "$SRC")"
-    "$ATMOS/atmos" -c -e "$PICO/pico.atm" "$NAME.atm" > "$OUT/$NAME.c"
-    # pico.atm has a `main` of its own, with a loop that blocks: Asyncify
-    emcc $OPT -I"$ATMOS/rt" -I"$PICO/c/src" "$OUT/$NAME.c" "$CACHE/pico.a" "$CACHE/rt.a" \
+    atm "$ENV/"
+    # env.atm of pico has a `main` of its own, with a loop that blocks: Asyncify
+    emcc $OPT -I"$RTD" -I"$PICO/c/src" "$OUT"/c/*.c "$CACHE/pico.a" "$CACHE/rt.a" \
         $SDL '-sSDL2_IMAGE_FORMATS=["png","gif"]' \
         -sASYNCIFY -sALLOW_MEMORY_GROWTH \
         --shell-file "$HERE/page-pico.html" "$@" -o "$OUT/$NAME.html"
 fi
+rm -rf "$OUT/c"

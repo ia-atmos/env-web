@@ -17,8 +17,8 @@
 # an environment variable: ATMOS_TOOLS (all), EMSDK, ATMOS, PICO,
 # ATMOS_WEB, EM_NODE_JS.
 #
-# Limits: the program has at most 32 KB; no native C (`...`) and no
-# include, which could read files of the host; one compile at a time (the
+# Limits: the program has at most 32 KB; no native C (`...`), no include
+# and no import, which could read files of the host; one compile at a time (the
 # others wait up to 60 s); a compile has at most 120 s; at most 300 pages
 # are kept, the oldest are removed.
 
@@ -74,6 +74,8 @@ def refused (src):
         return 'this server does not compile native code (`...`)'
     if re.search(r'(?m)^\s*include\b', code):
         return 'this server does not compile an include'
+    if re.search(r'\bimport\s*["(]', code):
+        return 'this server does not compile an import'
     return None
 
 def prune ():

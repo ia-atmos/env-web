@@ -142,7 +142,7 @@ if [ -x lang/atmos ]; then
     echo 'print "hello"' > hello.atm
     # `atmos prog.atm` builds in /tmp and runs from there (it fails where
     # /tmp is noexec, status 127); building to a file in $HOME does not
-    try lang/atmos -o hello hello.atm
+    try lang/atmos --emit=exe:hello hello.atm
     try ./hello
 fi
 

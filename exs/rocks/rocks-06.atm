@@ -25,7 +25,7 @@ val METEOR_FRAMES = 6
 val METEOR_AWAIT  = 5000
 
 ;; The ships: the same task, with these parameters.
-val V = [
+val CFG = [
     l = [
         tag  = :L,                              ;; the tag of the ship
         pos  = 0.1,                             ;; its initial x
@@ -267,8 +267,8 @@ pin meteors = tasks()
 pin shots_l = tasks(3)
 pin shots_r = tasks(3)
 pin ships   = tasks(2)
-spawn @ships Ship(V.l, shots_l)
-spawn @ships Ship(V.r, shots_r)
+spawn @ships Ship(CFG.l, shots_l)
+spawn @ships Ship(CFG.r, shots_r)
 
 par {
     ;; a new meteor from time to time

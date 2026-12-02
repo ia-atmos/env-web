@@ -37,9 +37,9 @@ spawn {     ;; how many are open
 }
 
 pin threads = tasks()
-var n = 0
+var last = 0            ;; the number of the last thread
 loop {
-    set n += 1
-    spawn @threads Thread(n)
+    set last += 1
+    spawn @threads Thread(last)
     await 1s
 }

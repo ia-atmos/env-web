@@ -58,7 +58,10 @@ make -C lang                            # the compiler, lang/atmos
 git clone https://github.com/ia-atmos/env-web
 ```
 
-`atmos-web` finds the compiler in `../lang`, or in `ATMOS=<dir>`.
+`atmos-web` finds the compiler in `../lang`, or in `ATMOS=<dir>`. It
+translates the program to C with the environment of its mode
+(`atmos --env=env/web/ --emit=c:<dir>`), and builds the C, and the
+runtime of Atmos, with emcc.
 
 ## 2. Build
 
@@ -99,8 +102,8 @@ env-web/atmos-web env-web/exs/counter.atm out
 
 ## 4. The interface
 
-The environment is [`web.atm`](web.atm) (its header documents it in
-full).
+The environment is [`env/web/`](env/web/env.atm) (the header of its
+`env.atm` documents it in full).
 
 | Event | |
 |-------|-|
@@ -127,7 +130,8 @@ The time is emitted at each frame, so `await 1s` works as usual.
   (or `PICO=<dir>`). The files that it reads are preloaded:
   `atmos-web --pico main.atm out -- --preload-file imgs`.
 - `atmos-web --text app.atm out`: only time and `print`, which writes to
-  the page ([`clock.atm`](clock.atm), the default environment of Atmos).
+  the page ([`env/text/`](env/text/env.atm), the default environment of
+  Atmos, in the browser).
 
 # The site
 

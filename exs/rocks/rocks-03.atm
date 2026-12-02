@@ -15,7 +15,7 @@ val SHIP_ACC      = 0.1
 val SHIP_VEL_MAX  = [ '%', x=0.4, y=0.4 ]
 
 ;; The ships: the same task, with these parameters.
-val V = [
+val CFG = [
     l = [
         tag  = :L,                              ;; the tag of the ship
         pos  = 0.1,                             ;; its initial x
@@ -129,7 +129,7 @@ spawn {
 
 ;; The two ships, in a pool of two.
 pin ships = tasks(2)
-spawn @ships Ship(V.l)
-spawn @ships Ship(V.r)
+spawn @ships Ship(CFG.l)
+spawn @ships Ship(CFG.r)
 
 await false

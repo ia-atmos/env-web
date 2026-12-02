@@ -42,7 +42,7 @@ background, as the first, is always under the rest.
 
 @code rocks-02.atm
 
-A ship is a task, `Ship`, with its parameters in a table, `V.l` (the
+A ship is a task, `Ship`, with its parameters in a table, `CFG.l` (the
 left ship): its keys, its limits, its image. The image has 4 frames,
 one per direction, cut by `pico.layer.images`.
 
@@ -66,7 +66,7 @@ of the screen per second.
 
 @code rocks-03.atm
 
-The second ship is the same task, with other parameters: `V.r`, with
+The second ship is the same task, with other parameters: `CFG.r`, with
 the arrows, the right half of the screen, and its own image. Nothing in
 `Ship` changes.
 
@@ -191,7 +191,7 @@ The task of the pause lives in the turn of the main loop: when the
 battle ends, the turn ends, and the pause ends with it.
 
 This is the game of env-pico, in one file: there, it is in three
-(`main.atm`, `battle.atm`, `ts.atm`), joined with `include`.
+modules (`main.atm`, `battle.atm`, `ts.atm`), joined with `import`.
 
 ### Exercises
 

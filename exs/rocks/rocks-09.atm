@@ -28,7 +28,7 @@ val METEOR_FRAMES = 6
 val METEOR_AWAIT  = 5000
 
 ;; The two ships: the same task, with these parameters.
-val V = [
+val CFG = [
     l = [
         tag  = :L,                              ;; the tag of the ship
         pos  = 0.1,                             ;; its initial x
@@ -265,8 +265,8 @@ task Battle () {
     pin shots_l = tasks(3)          ;; at most 3 shots of each ship
     pin shots_r = tasks(3)
     pin ships   = tasks(2)          ;; the two ships
-    spawn @ships Ship(V.l, shots_l)
-    spawn @ships Ship(V.r, shots_r)
+    spawn @ships Ship(CFG.l, shots_l)
+    spawn @ships Ship(CFG.r, shots_r)
 
     ;; the gameplay, until a ship ends: `s` is its tag
     val _, s = watching :any ships {
