@@ -13,7 +13,7 @@ spawn {
 
 loop {
     ;; 1. a press on the rectangle
-    await :mouse.button.dn until pico.vs.pos.rect(pico.get.mouse('!'), rect)
+    await :mouse.button.dn -> filter \{ pico.vs.pos.rect(pico.get.mouse('!'), rect) }
     val click = pico.get.mouse('!')
     val orig  = [x=rect.x, y=rect.y]
     set text = "..."
@@ -21,7 +21,7 @@ loop {
     ;; 2. one of three gestures: the first to end aborts the others
     par :any {
         ;; cancel: the key Escape puts the rectangle back
-        await :key.dn until it.key == 'Escape'
+        await :key.dn -> filter \{ it.key == :Escape }
         set rect.x = orig.x
         set rect.y = orig.y
         set text = "cancelled"

@@ -3,6 +3,9 @@
 ;;  - Right ship: the arrows to move, Right Shift to shoot.
 ;;  - Enter starts a battle, P pauses it.
 
+;; The modules of the standard library that the game uses.
+import math, os, to
+
 ;; The window, of 640x480 pixels.
 pico.open()
 pico.set.app [ title="The Battle of Ships" ]
@@ -33,25 +36,23 @@ val CFG = [
         tag  = :L,                              ;; the tag of the ship
         pos  = 0.1,                             ;; its initial x
         ctl  = [                                ;; its keys
-            move  = [ l='A', r='D', u='W', d='S' ],
+            move  = [ l='a', r='d', u='w', d='s' ],
             frame = [ l=0, r=1, u=2, d=3 ],     ;; the frame of each move
-            shot  = 'Left Shift',
+            shot  = :Shift.Left,
         ],
         lim  = [ '%', x1=0.025, x2=0.45 ],      ;; its limits: half of the screen
         shot = [ tag=:l, x=1 ],                 ;; its shots: tag, direction
-        img  = "imgs/ship-L.gif",
     ],
     r = [
         tag  = :R,
         pos  = 0.9,
         ctl  = [
-            move  = [ l='Left', r='Right', u='Up', d='Down' ],
+            move  = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
-            shot  = 'Right Shift',
+            shot  = :Shift.Right,
         ],
         lim  = [ '%', x1=0.55, x2=0.975 ],
         shot = [ tag=:r, x= -1 ],
-        img  = "imgs/ship-R.gif",
     ],
 ]
 
@@ -69,13 +70,13 @@ func between (min, v, max) {
 
 ;; 1 or -1, at random.
 func random_signal () {
-    if (math.random(0,1) == 1) => 1 => -1
+    if (math.random(0,2) == 1) => 1 => -1
 }
 
 ;; A simple physics: moves `rect` by `vel` (per second), at each step of
 ;; the clock, and terminates when it leaves the screen.
 task Move_T (rect, vel) {
-    watching until (out_of_screen()) {
+    watching true -> filter \{ out_of_screen() } {
         loop us on :clock {
             val dt = us / 1000000
             set rect.x = rect.x + (vel.x * dt)
@@ -121,7 +122,7 @@ task Meteor () {
 
     par :any {
         ;; its life: a wait, then a move or a collision
-        val dt = math.random(1, METEOR_AWAIT)
+        val dt = math.random(1, METEOR_AWAIT + 1)
         await (dt * 1ms)
         par :any {
             await Move_T(rect, [x=vx,y=vy])
@@ -169,13 +170,13 @@ task Shot (V, pos, vy) {
 ;; ---------------------------------------------------------------------------
 ;; SHIPS
 
-;; The frames of each ship, by the name of its image.
+;; The frames of each ship, by the tag of the ship.
 pin ships_img = [
-    @("imgs/ship-L.gif") = pico.layer.images [
+    L = pico.layer.images [
         path  = "imgs/ship-L.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
-    @("imgs/ship-R.gif") = pico.layer.images [
+    R = pico.layer.images [
         path  = "imgs/ship-R.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
@@ -184,7 +185,7 @@ pin ships_img = [
 ;; A ship: its keys accelerate it and shoot (in the pool `shots`), the
 ;; clock moves it, and it explodes when it collides. It returns its tag.
 task Ship (V, shots) {
-    val frames = ships_img@(V.img)
+    val frames = ships_img@(V.tag)
     val vel  = [x=0,y=0]
     val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
     set pub  = [ tag=V.tag, rect=rect ]
@@ -195,14 +196,14 @@ task Ship (V, shots) {
     spawn {
         par {
             loop it on :key.dn {
-                match it.key {
+                match it.key || it.char {      ;; a letter is a char, the others a key
                     V.ctl.shot   => spawn @shots Shot(V.shot, ['%',x=rect.x,y=rect.y], vel.y)
                     V.ctl.move.l => set acc.x = -SHIP_ACC
                     V.ctl.move.r => set acc.x =  SHIP_ACC
                     V.ctl.move.u => set acc.y = -SHIP_ACC
                     V.ctl.move.d => set acc.y =  SHIP_ACC
                 }
-                set key = it.key
+                set key = it.key || it.char
             }
         } with {
             loop on :key.up {
@@ -273,7 +274,7 @@ task Battle () {
         par {
             ;; a new meteor from time to time
             loop {
-                val dt = math.random(1000, 5000)
+                val dt = math.random(1000, 5001)
                 await (dt * 1ms)
                 spawn @meteors Meteor()
             }
@@ -330,15 +331,15 @@ spawn {
     val r = [ '%', x=0.9, y=0.9, h=0.075 ]
     loop on :draw {
         pico.set.pencil [ color=:white ]
-        pico.output.draw.text(tostring(points.L), l)
-        pico.output.draw.text(tostring(points.R), r)
+        pico.output.draw.text(to.string(points.L), l)
+        pico.output.draw.text(to.string(points.R), r)
     }
 }
 
 ;; The main loop: a message until Enter, then a battle, and again.
 loop {
     ;; the message blinks (500ms on, 500ms off) until Enter
-    watching :key.dn [key=:Return] {
+    watching :key.dn [key=:Enter] {
         loop {
             watching 500ms {
                 val p = [ '%', x=0.5, y=0.5, h=0.075 ]
@@ -359,9 +360,9 @@ loop {
     ;; and P again resumes it
     spawn {
         loop {
-            await :key.dn [key='P']
+            await :key.dn [char='p']
             mute battle(true)
-            watching :key.dn [key='P'] {
+            watching :key.dn [char='p'] {
                 val p = [ '%', x=0.5, y=0.5 ]
                 loop on :draw {
                     pico.output.draw.image("imgs/pause.png", p)

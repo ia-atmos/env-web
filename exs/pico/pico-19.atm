@@ -7,6 +7,6 @@ spawn {
     }
 }
 ;; the key S saves a picture of the window, which the page downloads
-loop on :key.dn [key='S'] {
+loop on :key.dn [char='s'] {
     pico.output.screenshot(pico.layer.window, "picture.png")
 }

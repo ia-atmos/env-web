@@ -11,8 +11,10 @@
 ;; gives it. An edited program goes to the compile server, at the address
 ;; that the page gives (`run` with serve.py, `run.cgi` on the site).
 
+import math, to, vector
+
 val guide  = web.get("guide",  "content")
-val static = web.get("static", "content") == "1"
+val static = web.get("static", "content") ?? ("1")
 val server = web.get("server", "content")
 
 func sample () {
@@ -27,20 +29,20 @@ task Samples () {
 }
 
 task Guide () {
-    val info = string.split((await web.fetch("g/" ++ guide ++ "/info")).text, "\n")
+    val info = vector.slices((await web.fetch("g/" ++ guide ++ "/info")).text, "\n")
     val n = #info - 1                       ;; info@0 is the mode, then the titles
     web.set("guides", "value", guide)
-    web.set("mode",   "value", info@0)
+    web.set("mode",   "value", to.bytes(info@0))
     web.set("mode",   "disabled", true)     ;; the mode is that of the guide
-    loop k in (1,n) {
-        web.new(:option, [parent="step", value=tostring(k), text=k ++ ". " ++ info@(k)])
+    loop k in (1,n+1) {
+        web.new(:option, [parent="step", value=to.string(k), text=to.string(k) ++ ". " ++ info@(k)])
     }
     web.set("body", "class.guide", true)
 
     var i = 1
     loop {
-        val url = "g/" ++ guide ++ "/" ++ tostring(i)
-        web.set("step", "value", tostring(i))
+        val url = "g/" ++ guide ++ "/" ++ to.string(i)
+        web.set("step", "value", to.string(i))
         ;; another choice while the step loads is not lost: it ends the load
         val e = par :any {
             web.set("text", "innerHTML", (await web.fetch(url ++ "/text")).text)
@@ -52,20 +54,20 @@ task Guide () {
                 web.set("code", "attr.data-page", url ++ "/main.html")
             }
             web.set("text", "scrollTop", 0)
-            web.set("text", "attr.data-step", tostring(i))    ;; the step shown
+            web.set("text", "attr.data-step", to.string(i))    ;; the step shown
             await false
         } with {
             await <:change [id="step"] || :click [id="prev"] || :click [id="next"] || :click [id="reset"]>
         }
         match e.id {
-            "prev" => { set i = math.max(1, i-1) }
-            "next" => { set i = math.min(n, i+1) }
-            "step" => { set i = tonumber(e.value) }
+            ("prev") => { set i = math.max(1, i-1) }
+            ("next") => { set i = math.min(n, i+1) }
+            ("step") => { set i = to.number(e.value) }
         }
     }
 }
 
-pin side = if guide == "" {
+pin side = if guide ?? ("") {
     spawn Samples()
 } else {
     spawn Guide()
@@ -80,7 +82,7 @@ loop {
             watching :click [id="run"] {
                 web.set("busy", "hidden", true)
                 val code = web.get("code", "value")
-                if static && (code == web.get("code", "attr.data-orig")) {
+                if static && (code ?? web.get("code", "attr.data-orig")) {
                     ;; as the guide gives it: its page is already compiled
                     web.set("log", "class.error", false)
                     web.set("log", "text", "")
@@ -100,7 +102,7 @@ loop {
                         web.set("log", "text", "")
                         web.set("runner", "src", r.text)
                     } else {
-                        web.set("log", "text", if r.status == 400 => r.text => "The compile server did not answer (status " ++ r.status ++ ").")
+                        web.set("log", "text", if r.status == 400 => r.text => "The compile server did not answer (status " ++ to.string(r.status) ++ ").")
                     }
                 }
                 await false

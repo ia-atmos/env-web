@@ -3,16 +3,18 @@
 ;; 200ms, and a counter of the threads that are open. Each thread has a
 ;; button that removes it.
 
+import to
+
 web.new(:p,   [id="open", text="open: 0"])
 web.new(:div, [id="tree"])
 
 val senders = ["alice", "bob", "chico", "diana"]
 
 task Thread (n) {
-    val id = "t" ++ tostring(n)
+    val id = "t" ++ to.string(n)
     val x  = id ++ "-x"
     web.new(:details, [id=id, parent="tree", open=true,
-        web.new(:summary, [text = senders@(n % #senders) ++ ": thread " ++ tostring(n)]),
+        web.new(:summary, [text = senders@(n % #senders) ++ ": thread " ++ to.string(n)]),
         web.new(:button,  [id=x, text="remove"]),
     ])
     defer {
@@ -23,7 +25,7 @@ task Thread (n) {
         loop {
             await 200ms
             set r += 1
-            web.new(:div, [parent=id, text="reply " ++ tostring(r)])
+            web.new(:div, [parent=id, text="reply " ++ to.string(r)])
         }
     }
 }
@@ -32,7 +34,7 @@ spawn {     ;; how many are open
     var n = 0
     loop e on :toggle {
         set n += (e.open && 1 || -1)
-        web.set("open", "text", "open: " ++ tostring(n))
+        web.set("open", "text", "open: " ++ to.string(n))
     }
 }
 

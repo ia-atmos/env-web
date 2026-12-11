@@ -1,6 +1,8 @@
+import to
+
 watching 5s {
     loop i {
-        print("Tick " ++ i)
+        print("Tick " ++ to.string(i))
         await 1s
     }
 }

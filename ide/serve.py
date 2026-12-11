@@ -298,7 +298,10 @@ class Handler (SimpleHTTPRequestHandler):
         if src.startswith(b'src='):         # a form, the program in base64 (see site/run.cgi)
             src = base64.b64decode(src[4:])
         g = guide(parse_qs(url.query).get('guide', [''])[0])
-        key = hashlib.sha256(mode.encode() + b'\n' + (g['title'].encode() if g else b'') + b'\n' + src).hexdigest()[:16]
+        # the compiler is part of the key (see site/run.cgi)
+        atmos = os.path.join(ROOTS['ATMOS'], 'atmos')
+        stamp = str(os.stat(atmos).st_mtime_ns).encode() if os.path.exists(atmos) else b''
+        key = hashlib.sha256(mode.encode() + b'\n' + (g['title'].encode() if g else b'') + b'\n' + stamp + b'\n' + src).hexdigest()[:16]
         dir = os.path.join(RUN, key)
         if not os.path.exists(os.path.join(dir, 'main.html')):
             os.makedirs(dir, exist_ok=True)

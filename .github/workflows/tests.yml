@@ -16,9 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: The tools (lang, env-pico, emsdk, Playwright)
         run: |
-          git clone -q --depth 1 https://github.com/ia-atmos/lang.git ../lang
+          pin () { awk -v r="$1" '$1==r {print $2}' pins; }
+          git clone -q https://github.com/ia-atmos/lang.git ../lang
+          git -C ../lang checkout -q "$(pin lang)"            # the version of pins
           make -s -C ../lang atmos
-          git clone -q --depth 1 https://github.com/ia-atmos/env-pico.git ../env-pico
+          git clone -q https://github.com/ia-atmos/env-pico.git ../env-pico
+          git -C ../env-pico checkout -q "$(pin env-pico)"
           git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git ../emsdk
           (cd ../emsdk && ./emsdk install latest >/dev/null && ./emsdk activate latest >/dev/null)
           npm install --no-save --silent playwright

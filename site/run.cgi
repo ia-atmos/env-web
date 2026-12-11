@@ -106,7 +106,11 @@ def main ():
     if name and g is None:
         answer(400, 'unknown guide')
 
-    key = hashlib.sha256(mode.encode() + b'\n' + name.encode() + b'\n' + src).hexdigest()[:16]
+    # the compiler is part of the key: a page compiled by an older one is
+    # not given for the same program after an update of the tools
+    atmos = os.path.join(os.environ.get('ATMOS', os.path.join(TOOLS, 'lang')), 'atmos')
+    stamp = str(os.stat(atmos).st_mtime_ns).encode() if os.path.exists(atmos) else b''
+    key = hashlib.sha256(mode.encode() + b'\n' + name.encode() + b'\n' + stamp + b'\n' + src).hexdigest()[:16]
     dir = os.path.join(RUN, key)
     url = 'run/%s/main.html' % key
     if os.path.exists(os.path.join(dir, 'main.html')):

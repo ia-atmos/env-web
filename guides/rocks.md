@@ -90,7 +90,7 @@ shots. A pool of 3 is full while 3 shots are on the screen: a fourth
 
 A shot moves with `Move_T`, a small physics: it moves a rectangle by a
 speed, and **terminates when the rectangle leaves the screen**
-(`watching until`). The shot awaits it in a `par :any`, with the loop
+(`watching ... -> filter`). The shot awaits it in a `par :any`, with the loop
 that draws it: when the move ends, the drawing is aborted, the shot
 ends, and the pool frees it.
 
@@ -170,7 +170,7 @@ The points of each player outlive the battles, so they are declared
 outside the main loop, with a task that draws them.
 
 Each turn of the loop now starts with a message that blinks until
-`Enter`: `watching :key.dn [key=:Return]` around a loop of 500ms on and
+`Enter`: `watching :key.dn [key=:Enter]` around a loop of 500ms on and
 500ms off. Then a sound, the battle, and a point for its winner.
 
 ### Exercises

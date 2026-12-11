@@ -121,8 +121,9 @@ else
     # the program is compiled in its directory: its files are relative to it
     cd "$(dirname "$SRC")"
     atm "$ENV/"
-    # env.atm of pico has a `main` of its own, with a loop that blocks: Asyncify
-    emcc $OPT -I"$RTD" -I"$PICO/c/src" "$OUT"/c/*.c "$CACHE/pico.a" "$CACHE/rt.a" \
+    # pico is a primary environment: the `main` of the runtime runs its
+    # sleep, which blocks in SDL, so Asyncify
+    emcc $OPT -I"$RTD" -I"$PICO/c/src" "$OUT"/c/*.c "$RTD/main.c" "$CACHE/pico.a" "$CACHE/rt.a" \
         $SDL '-sSDL2_IMAGE_FORMATS=["png","gif"]' \
         -sASYNCIFY -sALLOW_MEMORY_GROWTH \
         --shell-file "$HERE/page-pico.html" "$@" -o "$OUT/$NAME.html"

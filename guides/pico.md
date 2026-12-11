@@ -162,7 +162,8 @@ of the world, twice as big. Moving its `x` and `y` scrolls.
 
 Here a task draws the picture, and the main loop awaits the keys: `=`
 and `-` zoom in and out, the arrows scroll. `match` picks the branch of
-the key.
+the key: `e.key || e.char` is the tag of an arrow, or else the byte of a
+sign.
 
 ### Exercises
 
@@ -194,7 +195,8 @@ Nothing more is needed to animate.
 
 The input of the user comes as events: `:mouse.button.dn` for a click,
 `:key.dn` for a key. `loop e on ...` names the event in `e`, with its
-fields (`e.key`). `pico.get.mouse('!')` is where the mouse is, in
+fields: `e.char` for a letter, a digit or a sign (a byte, as `'a'`),
+`e.key` for the other keys (a tag, as `:Arrow.Left`). `pico.get.mouse('!')` is where the mouse is, in
 pixels.
 
 The two loops await side by side in a `par`: a click moves the square,
@@ -330,7 +332,7 @@ font, the default.
 here, of the whole window. In the browser, the file is not written to
 a disk: the page downloads it, as `picture.png`.
 
-`loop on :key.dn [key='S']` awaits only the key S: the table after the
+`loop on :key.dn [char='s']` awaits only the key S: the table after the
 event filters its fields.
 
 ### Exercises

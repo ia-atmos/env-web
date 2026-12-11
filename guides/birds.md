@@ -91,9 +91,10 @@ ever ends, the first five are the only ones.
 
 @code birds-05.atm
 
-The body of the bird is now inside `watching until (xx>1)`: the block
-runs until the condition holds, that is, until the bird leaves the
-screen on the right. Then the `watching` ends, the task ends, and its
+The body of the bird is now inside `watching true -> filter \{ xx>1 }`:
+`true` stands for every reaction of the program, and the filter lets
+through only the one where the condition holds, that is, when the bird
+leaves the screen on the right. Then the `watching` ends, the task ends, and its
 place in the pool is free for the next `spawn`.
 
 The program never deletes a bird: a task that reaches its end is
@@ -117,7 +118,7 @@ turn of the loop starts with an empty sky.
 ### Exercises
 
 1. Clear the sky with the key `C` instead of the mouse (the pattern is
-   `:key.dn [key='C']`).
+   `:key.dn [char='c']`: a letter comes as a byte, in `char`).
 2. After a click, wait 1 second with an empty sky before the birds come
    back.
 
@@ -133,9 +134,9 @@ every pair of birds of the pool (`loop _,b1 in birds`). When two
 rectangles overlap, it emits `:collided` to each of the two tasks only
 (`emit @b1 :collided`).
 
-The bird watches for it: `watching <:collided || until (rect.x>1)>`
-ends on the event or when the bird leaves the screen, whichever comes
-first. Two birds that touch disappear.
+The bird watches for it: `watching true -> filter \{ (it ?? :collided)
+|| (rect.x > 1) }` ends on the event or when the bird leaves the screen,
+whichever comes first. Two birds that touch disappear.
 
 ### Exercises
 
@@ -150,8 +151,9 @@ first. Two birds that touch disappear.
 A bird that collides no longer disappears: it falls. The life of the
 bird is now a **sequence**: first it flies, inside `watching
 :collided`; when that ends, the task goes on to the next lines, and the
-bird falls until it reaches the ground (`watching until (rect.y>0.9)`).
-The outer `watching until (rect.x>1)` still covers both phases.
+bird falls until it reaches the ground (`watching true -> filter \{
+rect.y>0.9 }`). The outer `watching true -> filter \{ rect.x>1 }` still
+covers both phases.
 
 Between the two, `set pub.alive = false` tells the others that this
 bird no longer counts, and the check of collisions skips it.

@@ -14,6 +14,6 @@ par {
     }
 } with {
     loop e on :key.dn {
-        print("key:", e.key)        ;; in the console of the browser
+        print("key:", e.key || e.char)  ;; in the console of the browser
     }
 }

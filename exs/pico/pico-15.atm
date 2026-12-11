@@ -1,8 +1,10 @@
+import to
+
 pico.open()
 
-loop i in (1,5) {
+loop i in (1,6) {
     ;; a scene: its text lives in the block of the turn of the loop
-    pin txt = pico.layer.text [ dim=['!', h=70], text=tostring(i) ]
+    pin txt = pico.layer.text [ dim=['!', h=70], text=to.string(i) ]
     watching 500ms {
         loop on :draw {
             pico.output.draw.layer(txt, ['%', x=0.5, y=0.5, h=0.7])

@@ -20,9 +20,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: The tools (lang, env-pico, emsdk)
         run: |
-          git clone -q --depth 1 https://github.com/ia-atmos/lang.git ../lang
+          pin () { awk -v r="$1" '$1==r {print $2}' pins; }
+          git clone -q https://github.com/ia-atmos/lang.git ../lang
+          git -C ../lang checkout -q "$(pin lang)"            # the version of pins
           make -s -C ../lang atmos
-          git clone -q --depth 1 https://github.com/ia-atmos/env-pico.git ../env-pico
+          git clone -q https://github.com/ia-atmos/env-pico.git ../env-pico
+          git -C ../env-pico checkout -q "$(pin env-pico)"
           git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git ../emsdk
           (cd ../emsdk && ./emsdk install latest >/dev/null && ./emsdk activate latest >/dev/null)
       - name: Build
@@ -51,7 +54,9 @@ jobs:
             || { echo "$DH_DIR/new holds files that this workflow did not put there: stopped"; exit 1; }
           # -p keeps run.cgi executable; atmos/run/ holds what run.cgi compiled
           rsync -rlpz --delete --exclude '/ceu' --exclude '/atmos/run/' -e "$SSH" out/ "$DH_USER@$DH_HOST:$DH_DIR/new/"
-          # the tools of run.cgi on the host (those of site/probe-node.sh): to the latest
-          $SSH "$DH_USER@$DH_HOST" 'cd ~/atmos-probe && for r in env-web lang env-pico; do git -C $r pull -q || exit 1; done && make -s -C lang >/dev/null' \
+          # the tools of run.cgi on the host (those of site/probe-node.sh): env-web
+          # to main, lang and env-pico to the versions of pins
+          L=$(awk '$1=="lang" {print $2}' pins); P=$(awk '$1=="env-pico" {print $2}' pins)
+          $SSH "$DH_USER@$DH_HOST" "cd ~/atmos-probe && git -C env-web pull -q && git -C lang fetch -q && git -C lang checkout -q $L && git -C env-pico fetch -q && git -C env-pico checkout -q $P && make -s -C lang >/dev/null" \
             || echo "::warning::the tools of the compile server (~/atmos-probe) were not updated"
           rm -f ~/.ssh/id_deploy

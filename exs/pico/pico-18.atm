@@ -1,10 +1,12 @@
+import to
+
 pico.open()
 pin snd = pico.sound.load("res/start.wav")
 var n = 0               ;; how many times it played
 
 spawn {
     loop on :draw {
-        pico.output.draw.text("press a key: " ++ n, ['%', x=0.5, y=0.5, h=0.1])
+        pico.output.draw.text("press a key: " ++ to.string(n), ['%', x=0.5, y=0.5, h=0.1])
     }
 }
 loop on :key.dn {

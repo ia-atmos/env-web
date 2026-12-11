@@ -13,6 +13,8 @@ An event of the page becomes an event of the program, and an element is
 named by its `id`, as in the HTML:
 
 ```
+import to
+
 web.set("msg", "text", "running")
 
 watching :click [id="stop"] {
@@ -21,13 +23,13 @@ watching :click [id="stop"] {
         loop {
             await 1s
             set s += 1
-            web.set("secs", "text", tostring(s))
+            web.set("secs", "text", to.string(s))
         }
     }
     var n = 0
     loop on :click [id="inc"] {
         set n += 1
-        web.set("count", "text", tostring(n))
+        web.set("count", "text", to.string(n))
     }
 }
 
@@ -58,7 +60,9 @@ make -C lang                            # the compiler, lang/atmos
 git clone https://github.com/ia-atmos/env-web
 ```
 
-`atmos-web` finds the compiler in `../lang`, or in `ATMOS=<dir>`. It
+`atmos-web` finds the compiler in `../lang`, or in `ATMOS=<dir>`. The
+versions of `lang` and `env-pico` that env-web is tested with are in
+[`pins`](pins) (`git -C lang checkout <commit>`). It
 translates the program to C with the environment of its mode
 (`atmos --env=env/web/ --emit=c:<dir>`), and builds the C, and the
 runtime of Atmos, with emcc.
@@ -111,7 +115,7 @@ The environment is [`env/web/`](env/web/env.atm) (the header of its
 | `:input [id,value]` | The text of a field changed |
 | `:change [id,value]` | A field, a box or a choice was committed (`value` is a boolean for a box) |
 | `:toggle [id,open]` | A `<details>` opened or closed |
-| `:key.dn [id,key,code]`, `:key.up [id,key,code]` | A key of the page |
+| `:key.dn [id,char,key,keypad,raw]`, `:key.up [...]` | A key of the page, as in pico: `char` the byte of a printable key (`'a'`), `key` a tag for the others (`:Enter`, `:Arrow.Left`, `:Shift.Left`), `keypad` true on the keypad, `raw` the keyCode of the page |
 
 The time is emitted at each frame, so `await 1s` works as usual.
 

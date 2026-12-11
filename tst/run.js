@@ -51,7 +51,11 @@ const tests = {
         await p.click('#box');
         check('form: change back', [await p.textContent('#state'), await p.getAttribute('#echo', 'class')], ['unchecked', '']);
         await p.keyboard.press('a');
-        check('form: key', await p.textContent('#key'), 'a/KeyA');
+        check('form: a char', await p.textContent('#key'), 'char a');
+        await p.keyboard.press('ArrowLeft');
+        check('form: a key', await p.textContent('#key'), 'key Arrow.Left');
+        await p.keyboard.press('Escape');
+        check('form: a key (Escape)', await p.textContent('#key'), 'key Escape');
         await p.click('#color span');
         check('form: style, click inside', await p.textContent('#color2'), 'rgb(255, 0, 0)');
         await p.click('#hide');

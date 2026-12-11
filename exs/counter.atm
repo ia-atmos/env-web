@@ -1,6 +1,8 @@
 ;; A counter over a page that exists (counter.html): a button that
 ;; counts, a clock of seconds, and a button that ends both.
 
+import to
+
 web.set("msg", "text", "running")
 
 watching :click [id="stop"] {
@@ -9,13 +11,13 @@ watching :click [id="stop"] {
         loop {
             await 1s
             set s += 1
-            web.set("secs", "text", tostring(s))
+            web.set("secs", "text", to.string(s))
         }
     }
     var n = 0
     loop on :click [id="inc"] {
         set n += 1
-        web.set("count", "text", tostring(n))
+        web.set("count", "text", to.string(n))
     }
 }
 

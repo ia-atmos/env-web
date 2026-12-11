@@ -20,21 +20,19 @@ val CFG = [
         tag  = :L,                              ;; the tag of the ship
         pos  = 0.1,                             ;; its initial x
         ctl  = [                                ;; its keys
-            move  = [ l='A', r='D', u='W', d='S' ],
+            move  = [ l='a', r='d', u='w', d='s' ],
             frame = [ l=0, r=1, u=2, d=3 ],     ;; the frame of each move
         ],
         lim  = [ '%', x1=0.025, x2=0.45 ],      ;; its limits: half of the screen
-        img  = "imgs/ship-L.gif",
     ],
     r = [
         tag  = :R,
         pos  = 0.9,
         ctl  = [
-            move  = [ l='Left', r='Right', u='Up', d='Down' ],
+            move  = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
         ],
         lim  = [ '%', x1=0.55, x2=0.975 ],
-        img  = "imgs/ship-R.gif",
     ],
 ]
 
@@ -53,13 +51,13 @@ func between (min, v, max) {
 ;; ---------------------------------------------------------------------------
 ;; SHIPS
 
-;; The frames of each ship, by the name of its image.
+;; The frames of each ship, by the tag of the ship.
 pin ships_img = [
-    @("imgs/ship-L.gif") = pico.layer.images [
+    L = pico.layer.images [
         path  = "imgs/ship-L.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
-    @("imgs/ship-R.gif") = pico.layer.images [
+    R = pico.layer.images [
         path  = "imgs/ship-R.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
@@ -67,7 +65,7 @@ pin ships_img = [
 
 ;; A ship: its keys accelerate it, and the clock moves it.
 task Ship (V) {
-    val frames = ships_img@(V.img)
+    val frames = ships_img@(V.tag)
     val vel  = [x=0,y=0]
     val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
 
@@ -77,13 +75,13 @@ task Ship (V) {
     spawn {
         par {
             loop it on :key.dn {
-                match it.key {
+                match it.key || it.char {      ;; a letter is a char, the others a key
                     V.ctl.move.l => set acc.x = -SHIP_ACC
                     V.ctl.move.r => set acc.x =  SHIP_ACC
                     V.ctl.move.u => set acc.y = -SHIP_ACC
                     V.ctl.move.d => set acc.y =  SHIP_ACC
                 }
-                set key = it.key
+                set key = it.key || it.char
             }
         } with {
             loop on :key.up {

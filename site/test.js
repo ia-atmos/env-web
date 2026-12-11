@@ -130,7 +130,7 @@ const check = (name, got, exp) => {
     if (SHOTS) await p.screenshot({ path: SHOTS + '/site-birds-3.png' });
     check('birds: step 3 has a canvas', await fr.locator('canvas').count(), 1);
     // an edited step of birds: compiled with the images of the guide
-    await p.fill('#code', (await p.inputValue('#code')).replace('loop i in (1,5)', 'loop i in (1,3)'));
+    await p.fill('#code', (await p.inputValue('#code')) + '\n;; edited\n');
     await p.click('#run');
     await p.waitForFunction(() => (document.getElementById('runner').getAttribute('src') || '').startsWith('run/'), null, { timeout: 180000 });
     await fr.locator('canvas').waitFor({ timeout: 20000 });

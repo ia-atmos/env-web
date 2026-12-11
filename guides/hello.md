@@ -42,7 +42,7 @@ square.
 
 A task draws the square and the text at each frame (`loop on :draw`).
 The main loop is the sequence of a gesture: it awaits a press on the
-square (`await ... until`), and then the three possible endings run side
+square (`await :mouse.button.dn -> filter \{ ... }`), and then the three possible endings run side
 by side in a `par :any`. The first to end aborts the others:
 
 - the cancel awaits `Escape`, and puts the square back;

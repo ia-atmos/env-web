@@ -1,7 +1,8 @@
 # Whether the published site (ceu-lang.org/new/) is the current one: it
 # reads version.txt of the site (the commits of env-web, lang and
-# env-pico that site.yml built) and fails if any of the three repos has
-# changed since then in what makes the site: of env-web all but its plans,
+# env-pico that site.yml built) and fails if what makes the site differs
+# from main of env-web, or from the versions of lang and env-pico in
+# `pins`: of env-web all but its plans,
 # workflows, tests, README, Makefile and .gitignore; of lang, the compiler
 # (src, rt, Makefile) and the guide with its examples; of env-pico, pico.atm,
 # its C library and the examples birds and rocks. Its badge is on the
@@ -65,11 +66,13 @@ jobs:
                   env-pico) dir=../env-pico;  spec="env.atm pico.atm c/src c/res doc/img exs/birds exs/rocks" ;;
                   *)        dir=../$repo;     spec="." ;;
               esac
+              # lang and env-pico: the version of pins; env-web: main
+              want=$(awk -v r="$repo" '$1==r {print $2}' pins); want=${want:-HEAD}
               if ! git -C $dir cat-file -e "$sha^{commit}" 2>/dev/null; then
-                  echo "$repo: the published commit $sha is not in main"; old=1
-              elif ! git -C $dir diff --quiet "$sha" HEAD -- $spec; then
-                  echo "$repo: main has changed since the published commit $sha:"
-                  git -C $dir log --oneline "$sha..HEAD" -- $spec | head -20
+                  echo "$repo: the published commit $sha is not known"; old=1
+              elif ! git -C $dir diff --quiet "$sha" "$want" -- $spec; then
+                  echo "$repo: the published commit $sha differs from $want:"
+                  git -C $dir log --oneline "$sha..$want" -- $spec | head -20
                   old=1
               else
                   echo "$repo: up to date"
