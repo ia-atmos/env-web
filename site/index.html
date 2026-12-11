@@ -57,9 +57,11 @@
 <h2>This is what Atmos looks like:</h2>
 <div class="ex">
 <div class="code">
-<pre><b>watching</b> 5s {
+<pre><b>import</b> to
+
+<b>watching</b> 5s {
     <b>loop</b> i {
-        <b>print</b>("Tick " ++ i)
+        <b>print</b>("Tick " ++ to.string(i))
         <b>await</b> 1s
     }
 }
