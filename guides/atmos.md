@@ -10,6 +10,13 @@ the language
 one step for each of its programs. Each step has two exercises: edit the
 program and click **Run**. The button `>` goes to the next step.
 
+# 00-events
+
+1. Print a line before the `emit`. In which order do the two lines
+   appear, and why?
+2. Spawn a second trail that also awaits `:X`. Does one `emit` awake
+   both?
+
 # 02-clock
 
 1. Count 5 half seconds (`500ms`) instead of 5 seconds.

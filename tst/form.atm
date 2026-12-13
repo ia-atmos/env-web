@@ -2,7 +2,7 @@
 ;; and styles. The last click sets an element that does not exist: the
 ;; program ends with an error.
 
-import string, to
+import to
 
 web.set("num", "text", 10)
 web.set("num", "text", web.get("num", "text") ++ "/" ++ to.string(web.get("box", "checked")))
@@ -20,7 +20,7 @@ spawn {
 }
 spawn {
     loop e on :key.dn {     ;; a printable key is a char, the others a key
-        web.set("key", "text", if e.char => string.format("char %c", e.char) => string.format("key %s", e.key))
+        web.set("key", "text", if e.char => to.stringf("char %c", e.char) => to.stringf("key %s", e.key))
     }
 }
 spawn {
