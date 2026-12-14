@@ -115,7 +115,7 @@ The environment is [`env/web/`](env/web/env.atm) (the header of its
 | `:input [id,value]` | The text of a field changed |
 | `:change [id,value]` | A field, a box or a choice was committed (`value` is a boolean for a box) |
 | `:toggle [id,open]` | A `<details>` opened or closed |
-| `:key.dn [id,char,key,keypad,raw]`, `:key.up [...]` | A key of the page, as in pico: `char` the byte of a printable key (`'a'`), `key` a tag for the others (`:Enter`, `:Arrow.Left`, `:Shift.Left`), `keypad` true on the keypad, `raw` the keyCode of the page |
+| `:key.dn [id,char,key,keypad,raw]`, `:key.up [...]` | A key of the page, as in pico: `char` the byte of a printable key (`'a'`), `key` a tag for the others (`:Enter`, `:Arrow.Left`, `:Shift.Left`), or the char itself for a key with no tag (`'a'`), `keypad` true on the keypad, `raw` the keyCode of the page |
 
 The time is emitted at each frame, so `await 1s` works as usual.
 

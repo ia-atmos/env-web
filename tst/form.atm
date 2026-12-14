@@ -20,7 +20,7 @@ spawn {
 }
 spawn {
     loop e on :key.dn {     ;; a printable key is a char, the others a key
-        web.set("key", "text", if e.char => to.stringf("char %c", e.char) => to.stringf("key %s", e.key))
+        web.set("key", "text", if e.char => to.stringf("char %c key %c", e.char, e.key) => to.stringf("key %s", e.key))
     }
 }
 spawn {
