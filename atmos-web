@@ -117,7 +117,8 @@ else
     # env.cfg, which is for the native SDL
     ENV=$CACHE/env-pico
     mkdir -p "$ENV"
-    ln -sf "$(cd "$PICO" && pwd)/env.atm" "$ENV/env.atm"
+    # builds in parallel make the same link: one of them may lose the race
+    ln -sf "$(cd "$PICO" && pwd)/env.atm" "$ENV/env.atm" 2>/dev/null || [ -e "$ENV/env.atm" ]
     # the program is compiled in its directory: its files are relative to it
     cd "$(dirname "$SRC")"
     atm "$ENV/"
