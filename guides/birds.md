@@ -126,16 +126,17 @@ turn of the loop starts with an empty sky.
 
 @code birds-07.atm
 
-Each bird now publishes its rectangle: `set pub = [rect=rect]`. The
-**public data** of a task is read from outside as `b.pub`.
+Each bird now publishes where it is: its rectangle is its **public
+data**, `pub`, which the bird moves and the others read from outside as
+`b.pub`.
 
 A third branch of the main `par` checks, at each tick of the clock,
-every pair of birds of the pool (`loop _,b1 in birds`). When two
+every pair of birds of the pool (`loop b1 in birds`). When two
 rectangles overlap, it emits `:collided` to each of the two tasks only
 (`emit @b1 :collided`).
 
 The bird watches for it: `watching true -> filter \{ (it ?? :collided)
-|| (rect.x > 1) }` ends on the event or when the bird leaves the screen,
+|| (pub.x > 1) }` ends on the event or when the bird leaves the screen,
 whichever comes first. Two birds that touch disappear.
 
 ### Exercises
@@ -149,14 +150,14 @@ whichever comes first. Two birds that touch disappear.
 @code birds-08.atm
 
 A bird that collides no longer disappears: it falls. The life of the
-bird is now a **sequence**: first it flies, inside `watching
-:collided`; when that ends, the task goes on to the next lines, and the
-bird falls until it reaches the ground (`watching true -> filter \{
-rect.y>0.9 }`). The outer `watching true -> filter \{ rect.x>1 }` still
-covers both phases.
+bird is a **sequence**: first it flies, inside `watching :collided`;
+when that ends, the task goes on to the next line, which spawns a
+`Dead` bird with its rectangle, in a pool of its own (`deads`), and the
+flying bird ends.
 
-Between the two, `set pub.alive = false` tells the others that this
-bird no longer counts, and the check of collisions skips it.
+The dead bird falls until it reaches the ground (`watching true ->
+filter \{ rect.y>0.9 }`). It is not in the pool `birds`, so the check
+of collisions never sees it: no flag says that a bird is dead.
 
 ### Exercises
 
@@ -167,10 +168,10 @@ bird no longer counts, and the check of collisions skips it.
 
 @code birds-09.atm
 
-After the fall, the bird stays on the ground for one second, blinking,
-and only then ends. The blink is written as it happens: inside
-`watching 1s`, a loop awaits 100ms showing nothing, and then draws the
-bird for 100ms (`watching 100ms { loop on :draw {...} }`).
+After the fall, the dead bird stays on the ground for one second,
+blinking, and only then ends. The blink is written as it happens:
+inside `watching 1s`, a loop awaits 100ms showing nothing, and then
+draws the bird for 100ms (`watching 100ms { loop on :draw {...} }`).
 
 No variable holds "which phase am I in": the phase is the line where
 the task is.
@@ -184,20 +185,19 @@ the task is.
 
 @code birds-10.atm
 
-A click on a bird draws a line from the bottom of the screen to it,
-while it lives.
+A click on a flying bird draws a line from the bottom of the screen to
+it, while it flies.
 
 The block `do :Track {...}` awaits clicks and looks for a living bird
 under the mouse; when it finds one, `escape(:Track, b)` leaves the block
 with that bird as its value. Then `watching (bird)` runs until that
-task ends: the line follows the bird, by its public rectangle, and
-disappears with it. The loop goes back to await the next click.
+task ends: the line follows the bird, by its public rectangle
+(`bird.pub`), and disappears with it. The loop goes back to await the next click.
 
 ### Exercises
 
 1. Start the line at the top left corner of the screen.
-2. Stop tracking a bird as soon as it collides, and not only when it
-   ends (its `pub.alive` says it).
+2. Track a dead bird too: look for it in the pool `deads` as well.
 
 # 11. A pause
 
@@ -205,11 +205,11 @@ disappears with it. The loop goes back to await the next click.
 
 The key `P` pauses the game and shows an image; `P` again resumes it.
 
-Everything of the game is now inside `mute on :Pause {...}`. A task
-beside it awaits the key, emits `:Pause [true]`, draws the image until
-the key comes again, and emits `:Pause [false]`. While it is muted, the
-block receives no events: no clock, no drawing, no clicks. The birds
-stop where they are, and continue from there.
+The whole game is now a task, `Main`, with the pools inside it. The
+main loop awaits the key, and `mute main(true)` stops the task from
+reacting: no clock, no drawing, no clicks reach it, and the birds stop
+where they are. The image is drawn until the key comes again, and
+`mute main(false)` lets the game go on from there.
 
 The game itself has no line about pausing.
 

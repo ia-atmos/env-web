@@ -23,11 +23,13 @@ editor to see each part, in sections (`CONSTANTS`, `HELPERS`, `SHIPS`,
 
 @code rocks-01.atm
 
-The window has 640x480 pixels, and the world has the same size.
-`pico.set.app` gives the window a title.
+`pico.open` opens the window with a title and its size: 640x480 pixels,
+and the world has the same size.
 
 The background is a task of its own: a `spawn` with a `loop on :draw`,
-which draws the image at the center of the screen at each frame. The
+which draws the image at the center of the screen, at its full height,
+at each frame. `<--` gives the call one more argument, at its end: the
+rectangle where the image goes, a frozen table (`&[...]`), made once. The
 tasks react to `:draw` in the order in which they were spawned: the
 background, as the first, is always under the rest.
 
