@@ -62,13 +62,13 @@ task Ship (V) {
     spawn {
         par {
             loop it on :key.dn {
-                match it.key || it.char {      ;; a letter is a char, the others a key
+                match it.key {                 ;; a letter is its char, the others a tag
                     V.ctl.move.l => set acc.x = -SHIP_ACC
                     V.ctl.move.r => set acc.x =  SHIP_ACC
                     V.ctl.move.u => set acc.y = -SHIP_ACC
                     V.ctl.move.d => set acc.y =  SHIP_ACC
                 }
-                set key = it.key || it.char
+                set key = it.key
             }
         } with {
             loop on :key.up {

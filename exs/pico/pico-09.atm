@@ -9,7 +9,7 @@ spawn {
 
 ;; keys: + and - zoom, the arrows scroll (click on the picture first)
 loop e on :key.dn {
-    match e.key || e.char {           ;; a sign is a char, an arrow a key
+    match e.key {                     ;; a sign is its byte, an arrow a tag
         '='          => { set src.w = src.w / 2 ; set src.h = src.h / 2 }
         '-'          => { set src.w = src.w * 2 ; set src.h = src.h * 2 }
         :Arrow.Left  => { set src.x = src.x - 0.1 }
