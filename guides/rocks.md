@@ -28,8 +28,8 @@ and the world has the same size.
 
 The background is a task of its own: a `spawn` with a `loop on :draw`,
 which draws the image at the center of the screen, at its full height,
-at each frame. `<--` gives the call one more argument, at its end: the
-rectangle where the image goes, a frozen table (`&[...]`), made once. The
+at each frame. `<-` gives the call one more argument, at its end: the
+rectangle where the image goes, a constant table (`&[...]`), made once. The
 tasks react to `:draw` in the order in which they were spawned: the
 background, as the first, is always under the rest.
 

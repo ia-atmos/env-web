@@ -345,7 +345,7 @@ spawn {    ;; BACKGROUND
     ;; always be rendered first.
     ;;;
     loop on :draw {
-        pico.output.draw.image("res/bg.png") <-- &['%', x=0.5, y=0.5, h=1]
+        pico.output.draw.image("res/bg.png") <- &['%', x=0.5, y=0.5, h=1]
     }
 }
 
@@ -361,8 +361,8 @@ spawn {    ;; POINTS
     ;;;
     loop on :draw {
         pico.set.pencil [ color=:white ]
-        pico.output.draw.text(to.string(points.L)) <-- &['%', x=0.1, y=0.9, h=0.075]
-        pico.output.draw.text(to.string(points.R)) <-- &['%', x=0.9, y=0.9, h=0.075]
+        pico.output.draw.text(to.string(points.L)) <- &['%', x=0.1, y=0.9, h=0.075]
+        pico.output.draw.text(to.string(points.R)) <- &['%', x=0.9, y=0.9, h=0.075]
     }
 }
 
@@ -384,7 +384,7 @@ loop {
             watching 500ms {
                 loop on :draw {
                     pico.set.pencil [ color=:white ]
-                    pico.output.draw.text("= PRESS ENTER TO START =") <-- &['%', x=0.5, y=0.5, h=0.075]
+                    pico.output.draw.text("= PRESS ENTER TO START =") <- &['%', x=0.5, y=0.5, h=0.075]
                 }
             }
             ;; 500ms off
@@ -408,7 +408,7 @@ loop {
             mute battle(true)
             spawn {
                 loop on :draw {
-                    pico.output.draw.image("imgs/pause.png") <-- &['%', x=0.5, y=0.5, h=0.4]
+                    pico.output.draw.image("imgs/pause.png") <- &['%', x=0.5, y=0.5, h=0.4]
                 }
             }
             await :key.dn [char='p']

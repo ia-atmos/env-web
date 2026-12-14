@@ -101,7 +101,7 @@ spawn {    ;; BACKGROUND
     ;; always be rendered first.
     ;;;
     loop on :draw {
-        pico.output.draw.image("res/bg.png") <-- &['%', x=0.5, y=0.5, h=1]
+        pico.output.draw.image("res/bg.png") <- &['%', x=0.5, y=0.5, h=1]
     }
 }
 
