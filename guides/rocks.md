@@ -172,7 +172,7 @@ The points of each player outlive the battles, so they are declared
 outside the main loop, with a task that draws them.
 
 Each turn of the loop now starts with a message that blinks until
-`Enter`: `watching :key.dn [key=:Enter]` around a loop of 500ms on and
+`Enter`: `watching :key.dn &[key=:Enter]` around a loop of 500ms on and
 500ms off. Then a sound, the battle, and a point for its winner.
 
 ### Exercises

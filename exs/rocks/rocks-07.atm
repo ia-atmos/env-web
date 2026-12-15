@@ -2,7 +2,7 @@
 
 import math
 
-pico.open [
+pico.open &[
     title = "The Battle of Ships",
     dim   = ['!', w=640, h=480],
 ]
@@ -192,7 +192,7 @@ task Ship (V, shots) {
             }
         } with {
             loop on :draw {
-                pico.set.pencil [ color=:red ]
+                pico.set.pencil &[ color=:red ]
                 pico.output.draw.oval [ '%', x=rect.x, y=rect.y, w=d, h=d ]
             }
         }
@@ -324,11 +324,8 @@ task Battle () {
 
 math.randomseed()
 
-spawn {    ;; BACKGROUND
-    ;;;
-    ;; This task is the first to spawn, which makes the background image to
-    ;; always be rendered first.
-    ;;;
+;; BACKGROUND
+spawn {
     loop on :draw {
         pico.output.draw.image("res/bg.png") <- &['%', x=0.5, y=0.5, h=1]
     }

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# Generates exs/rocks/rocks-01..08.atm from rocks-09.atm (the game of
-# env-pico in one file): each step is cut from it, with fewer parts.
+# Generates rocks-01..08.atm from rocks-09.atm (the game of env-pico in one
+# file, made by sync.py): each step is cut from it, with fewer parts.
+#
+#   python3 gen.py <this dir>
 import re, sys
 D = sys.argv[1]
 full = open(D + '/rocks-09.atm').read()
@@ -29,7 +31,7 @@ def unwrap (s, head):                   # `head {` ... `}`: the body, one level 
     body = '\n'.join(l[4:] if l.startswith('    ') else l for l in body.split('\n'))
     return s[:i].rstrip(' ') + body.lstrip('\n') + s[j + ind + 3:]
 
-OPEN    = cut('pico.open [', '\n]\n', True) + '\n'
+OPEN    = cut('pico.open &[', '\n]\n', True) + '\n'
 CONST   = {k: re.search(r'(?m)^.*\b%s\b.*\n' % k, cut(';; OBJECTS', 'func between')).group(0)
            for k in ('SHIP_FRAMES', 'SHIP_VEL_MAX', 'SHOT_COLOR', 'METEOR_FRAMES', 'METEOR_AWAIT')}
 BETWEEN = cut('func between', 'func random_signal')
@@ -39,7 +41,7 @@ M_IMG   = cut('pin meteors_img', 'task Meteor')
 S_IMG   = cut('pin ships_img', 'task Ship')
 CFG     = cut(';; Left/Right ship constant parameters', ';;;\n;; Declares and spawns')
 BATTLE  = cut(';;;\n;; Declares and spawns', ';; ----')
-BG      = cut('spawn {    ;; BACKGROUND', 'pin points')
+BG      = cut(';; BACKGROUND\nspawn {', 'pin points')
 POINTS  = cut('pin points', ';; MAIN-LOOP')
 SPAWNER = cut('            ;; Spawns new meteros', '        } with {')
 COLL    = cut('            loop on :clock { ;; COLLISIONS', '\n    pico.output.sound "snds/explosion.wav"')
@@ -171,8 +173,8 @@ loop {
 }
 '''])
 
-main = cut(';; MAIN-LOOP', 'loop {\n    ;; ENTER-TO-START')
-loop = cut('loop {\n    ;; ENTER-TO-START', '    ;; spawns the actual battle')
+main = cut(';; MAIN-LOOP', 'loop {\n    ;; enter-to-start')
+loop = cut('loop {\n    ;; enter-to-start', '    ;; the actual game')
 write(8, 'the score', GAME7 + [POINTS, main, loop, '''    ;; the battle; its winner gets a point, and a second later the loop
     ;; starts over
     val winner = await Battle()

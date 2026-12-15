@@ -2,4 +2,4 @@
 # with: the workflows (tests, site, published) and the compile server of
 # the site check out exactly these. Change a line to move to a newer one.
 lang ad7b5987b287d76ece0f7338d08a457774a2e0f9
-env-pico 60a077643f218f302b53bf8fec552d14a38851f8
+env-pico de2e696be1c03556de650530238c1146bf4507f2

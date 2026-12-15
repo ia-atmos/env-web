@@ -118,7 +118,7 @@ turn of the loop starts with an empty sky.
 ### Exercises
 
 1. Clear the sky with the key `C` instead of the mouse (the pattern is
-   `:key.dn [char='c']`: a letter comes as a byte, in `char`).
+   `:key.dn &[char='c']`: a letter comes as a byte, in `char`).
 2. After a click, wait 1 second with an empty sky before the birds come
    back.
 
