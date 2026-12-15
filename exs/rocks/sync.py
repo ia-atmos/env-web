@@ -30,7 +30,7 @@ ts = strip(read('ts.atm'), r'^import ', r'^;; the tasks that battle\.atm spawns'
 ts = rep(ts, 'pin meteors = pico.layer.images [', 'pin meteors_img = pico.layer.images [')
 ts = rep(ts, 'meteors@frame', 'meteors_img@frame')
 ts = rep(ts, 'pin ships = [', 'pin ships_img = [')
-ts = rep(ts, 'ships@(V.tag)', 'ships_img@(V.tag)')
+ts = rep(ts, 'ships@(', 'ships_img@(')
 
 bt = strip(read('battle.atm'), r'^import ', r'^val ts = import', r'^;; the task that main\.atm spawns', r'^Battle\s*$')
 bt = bt.replace('ts.Ship(', 'Ship(').replace('ts.Meteor(', 'Meteor(')

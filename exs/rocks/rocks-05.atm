@@ -111,9 +111,9 @@ pin ships_img = [
 ]
 
 task Ship (V, shots) {
-    val frames = ships_img@(V.tag)     ;; keyed by the tag of the ship
+    val frames = ships_img@(tag(V))     ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
-    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
+    val rect = [ '%', x=V.x, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
     pin acc = [x=0,y=0]
     var key
@@ -169,27 +169,25 @@ task Ship (V, shots) {
 ;; Left/Right ship constant parameters
 
 pin CFG = &[
-    l = [                           ;; left ship
-        tag = :L,
-        pos = 0.1,                  ;; x,y initial position
-        ctl = [                     ;; key controls
+    l = :L [
+        x   = 0.1,
+        ctl = [
             move  = [ l='a', r='d', u='w', d='s'],
             frame = [ l=0, r=1, u=2, d=3 ],
             shot  = :Shift.Left,
         ],
-        lim = [ '%', x1=0.025, x2=0.45 ], ;; x limits (half of screen)
-        shot = [ tag=:l, x=1 ],     ;; shot tag, x direction
+        lim = [ '%', x1=0.025, x2=0.45 ],
+        shot = [ tag=:L.shot, x=1 ],
     ],
-    r = [
-        tag = :R,
-        pos = 0.9,
+    r = :R [
+        x   = 0.9,
         ctl = [
             move = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
             shot = :Shift.Right,
         ],
         lim = [ '%', x1=0.55, x2=0.975 ],
-        shot = [ tag=:r, x= -1 ],
+        shot = [ tag=:R.shot, x=-1 ],
     ],
 ]
 
@@ -204,11 +202,13 @@ spawn {
 
 ;; the meteors, in a pool with no limit; the shots and the ships, as before
 pin meteors = tasks()
-pin shots_l = tasks(3)
-pin shots_r = tasks(3)
+pin shot_pools = [
+    L = tasks(3),
+    R = tasks(3),
+]
 pin ships = tasks(2)
-spawn @ships Ship(CFG.l, shots_l)
-spawn @ships Ship(CFG.r, shots_r)
+spawn @ships Ship(CFG.l, shot_pools.L)
+spawn @ships Ship(CFG.r, shot_pools.R)
 
 ;; Spawns new meteros in the game every period:
 loop {

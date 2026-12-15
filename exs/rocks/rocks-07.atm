@@ -69,10 +69,7 @@ task Meteor () {
         x = math.random()
         y = if y_sig==1 => 0 => 1
     }
-    set pub = [
-        tag  = :M,
-        rect = rect,
-    ]
+    set pub = :M [ rect=rect ]
 
     par :any {
         val dt = math.random(1, METEOR_AWAIT + 1)
@@ -99,10 +96,7 @@ task Meteor () {
 task Shot (V, pos, vy) {
     pico.output.sound "snds/shot.wav"
     val rect = [ '%', x=pos.x, y=pos.y, w=0.02, h=0.01 ]
-    set pub = [
-        tag  = V.tag,
-        rect = rect,
-    ]
+    set pub = tag([ rect=rect ], V.tag)
     par :any {
         await :collided
     } with {
@@ -126,14 +120,11 @@ pin ships_img = [
 ]
 
 task Ship (V, shots) {
-    val frames = ships_img@(V.tag)     ;; keyed by the tag of the ship
+    val frames = ships_img@(tag(V))     ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
-    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
+    val rect = [ '%', x=V.x, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
-    set pub = [
-        tag  = V.tag,
-        rect = rect,
-    ]
+    set pub = tag([ rect=rect ], tag(V))
 
     pin acc = [x=0,y=0]
     var key
@@ -197,8 +188,6 @@ task Ship (V, shots) {
             }
         }
     }
-
-    pub.tag
 }
 
 ;; ---------------------------------------------------------------------------
@@ -207,55 +196,43 @@ task Ship (V, shots) {
 ;; Left/Right ship constant parameters
 
 pin CFG = &[
-    l = [                           ;; left ship
-        tag = :L,
-        pos = 0.1,                  ;; x,y initial position
-        ctl = [                     ;; key controls
+    l = :L [
+        x   = 0.1,
+        ctl = [
             move  = [ l='a', r='d', u='w', d='s'],
             frame = [ l=0, r=1, u=2, d=3 ],
             shot  = :Shift.Left,
         ],
-        lim = [ '%', x1=0.025, x2=0.45 ], ;; x limits (half of screen)
-        shot = [ tag=:l, x=1 ],     ;; shot tag, x direction
+        lim = [ '%', x1=0.025, x2=0.45 ],
+        shot = [ tag=:L.shot, x=1 ],
     ],
-    r = [
-        tag = :R,
-        pos = 0.9,
+    r = :R [
+        x   = 0.9,
         ctl = [
             move = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
             shot = :Shift.Right,
         ],
         lim = [ '%', x1=0.55, x2=0.975 ],
-        shot = [ tag=:r, x= -1 ],
+        shot = [ tag=:R.shot, x=-1 ],
     ],
 ]
 
-;;;
-;; Declares and spawns the game objects:
-;;  - Meteors live in an unbounded pool of tasks and are spawned periodically.
-;;  - Ships live in a 2-size pool.
-;;  - Shots also live in pools, but one for each ship with only 3 slots.
-;; Pools control the lifecycle of tasks by releasing them from memory
-;; automatically on termination.
-;;;
-
 task Battle () {
-    ;; holds all meteors
     pin meteors = tasks()
 
-    ;; holds all l/r shots (max of 3 simultaneous)
-    pin shots_l = tasks(3)
-    pin shots_r = tasks(3)
+    ;; max of 3 simultaneous l/r shots
+    pin shots = [
+        L = tasks(3),
+        R = tasks(3),
+    ]
 
-    ;; holds l/r ships
     pin ships = tasks(2)
-    spawn @ships Ship(CFG.l, shots_l)
-    spawn @ships Ship(CFG.r, shots_r)
+    spawn @ships Ship(CFG.l, shots.L)
+    spawn @ships Ship(CFG.r, shots.R)
 
-    ;; `s` becomes the tag of a collided ship within ships
-
-    val _, s = watching :any ships {  ;; GAMEPLAY
+    ;; `t` becomes the collided ship within ships
+    val _, _, t = watching :any ships {
         ;;;
         ;; Runs the gameplay until one of the two ships is destroyed:
         ;;  - Spawns new meteors periodically.
@@ -282,19 +259,17 @@ task Battle () {
 
                 ;; The table refers to the tasks of the pools, and does
                 ;; not outlive this iteration.
-                pin objs = [] ++ ships ++ shots_l ++ shots_r ++ meteors
+                pin objs = [] ++ ships ++ shots.L ++ shots.R ++ meteors
 
                 ;; check valid collisions within `objs` and emit 'collided'
-                ;; (ignore ship 'R'/'r' shot, ship 'L'/'l' shot, 'M'/'M' meteors)
+                ;; (ignore the same side, :L/:L.shot, :R/:R.shot, and :M/:M)
                 loop _,t1 in objs {
                     loop _,t2 in objs {
                         val no = (
                             (t1 == t2) ||
-                            ((t1.pub.tag==:R) && (t2.pub.tag==:r)) ||
-                            ((t1.pub.tag==:r) && (t2.pub.tag==:R)) ||
-                            ((t1.pub.tag==:L) && (t2.pub.tag==:l)) ||
-                            ((t1.pub.tag==:l) && (t2.pub.tag==:L)) ||
-                            ((t1.pub.tag==:M) && (t2.pub.tag==:M))
+                            ((t1.pub ?? :L) && (t2.pub ?? :L)) ||
+                            ((t1.pub ?? :R) && (t2.pub ?? :R)) ||
+                            ((t1.pub ?? :M) && (t2.pub ?? :M))
                         )
                         if (!no) && pico.vs.rect.rect(t1.pub.rect, t2.pub.rect) {
                             emit @t1 :collided ;; will terminate t1
@@ -310,10 +285,10 @@ task Battle () {
 
     ;;;
     ;; Returns the winner index to the main game loop:
-    ;;  - :R, if ship==:L is dead
-    ;;  - :L, if ship==:R is dead
+    ;;  - :R, if ship :L is dead
+    ;;  - :L, if ship :R is dead
     ;;;
-    match s {
+    match t.pub {
         :L => :R
         :R => :L
     }

@@ -39,27 +39,20 @@ RSIGNAL = cut('func random_signal', ';; Simple "physics"')
 MOVE_T  = cut(';; Simple "physics"', 'pin meteors_img')
 M_IMG   = cut('pin meteors_img', 'task Meteor')
 S_IMG   = cut('pin ships_img', 'task Ship')
-CFG     = cut(';; Left/Right ship constant parameters', ';;;\n;; Declares and spawns')
-BATTLE  = cut(';;;\n;; Declares and spawns', ';; ----')
+CFG     = cut(';; Left/Right ship constant parameters', 'task Battle (')
+BATTLE  = cut('task Battle (', ';; ----')
 BG      = cut(';; BACKGROUND\nspawn {', 'pin points')
 POINTS  = cut('pin points', ';; MAIN-LOOP')
 SPAWNER = cut('            ;; Spawns new meteros', '        } with {')
 COLL    = cut('            loop on :clock { ;; COLLISIONS', '\n    pico.output.sound "snds/explosion.wav"')
 COLL    = COLL[:COLL.rindex('}')]; COLL = COLL[:COLL.rindex('}')]; COLL = COLL.rstrip() + '\n'
-PUB_S   = '''    set pub = [
-        tag  = V.tag,
-        rect = rect,
-    ]
-'''
+PUB_S   = '    set pub = tag([ rect=rect ], V.tag)\n'
+PUB_SH  = '    set pub = tag([ rect=rect ], tag(V))\n'
 
 def meteor (collide):
     m = task('Meteor')
     if not collide:
-        m = drop(m, '''    set pub = [
-        tag  = :M,
-        rect = rect,
-    ]
-''')
+        m = drop(m, '    set pub = :M [ rect=rect ]\n')
         m = m.replace('''        par :any {
             await Move_T(rect, [x=vx,y=vy])
         } with {
@@ -86,9 +79,8 @@ def ship (shots, collide):
         s = s.replace('task Ship (V, shots) {', 'task Ship (V) {')
         s = drop(s, "                    V.ctl.shot   => spawn @shots Shot(V.shot, ['%',x=rect.x,y=rect.y], vel.y)\n")
     if not collide:
-        s = drop(s, PUB_S + '\n')
+        s = drop(s, PUB_SH + '\n')
         i = s.index('    watching 100ms {')
-        j = s.index('    pub.tag\n')
         s = s[:i].rstrip() + '\n}\n'
         s = unwrap(s, '    watching :collided {')
     return s
@@ -97,10 +89,10 @@ def cfg (shots, both):
     c = CFG
     if not shots:
         c = drop(c, '            shot  = :Shift.Left,\n', '            shot = :Shift.Right,\n',
-                    '        shot = [ tag=:l, x=1 ],     ;; shot tag, x direction\n',
-                    '        shot = [ tag=:r, x= -1 ],\n')
+                    '        shot = [ tag=:L.shot, x=1 ],\n',
+                    '        shot = [ tag=:R.shot, x=-1 ],\n')
     if not both:
-        i = c.index('    r = [')
+        i = c.index('    r = :R [')
         j = c.index('\n    ],\n', i) + 8
         c = c[:i] + c[j:]
         c = c.replace(';; Left/Right ship constant parameters', ';; The left ship: its parameters (a table, so that another ship can come)')
@@ -141,15 +133,15 @@ write(4, 'shots', [
     sec('OBJECTS'), CONST['SHIP_FRAMES'], CONST['SHIP_VEL_MAX'], CONST['SHOT_COLOR'], '\n', BETWEEN, MOVE_T,
     shot(False), s_img(True), ship(True, False),
     sec('GAME'), cfg(True, True), '\n', BG,
-    ';; the shots of each ship, in a pool of 3: no fourth shot while 3 fly\npin shots_l = tasks(3)\npin shots_r = tasks(3)\n\n'
-    ';; the two ships, in a pool of two\npin ships = tasks(2)\nspawn @ships Ship(CFG.l, shots_l)\nspawn @ships Ship(CFG.r, shots_r)\n\nawait false\n'])
+    ';; the shots of each ship, in a pool of 3: no fourth shot while 3 fly\n;; (shot_pools: `shots` is the parameter of Ship)\npin shot_pools = [\n    L = tasks(3),\n    R = tasks(3),\n]\n\n'
+    ';; the two ships, in a pool of two\npin ships = tasks(2)\nspawn @ships Ship(CFG.l, shot_pools.L)\nspawn @ships Ship(CFG.r, shot_pools.R)\n\nawait false\n'])
 
 write(5, 'meteors', [
     sec('OBJECTS'), CONST['SHIP_FRAMES'], CONST['SHIP_VEL_MAX'], CONST['SHOT_COLOR'], CONST['METEOR_FRAMES'], CONST['METEOR_AWAIT'], '\n',
     BETWEEN, RSIGNAL, MOVE_T, M_IMG, meteor(False), shot(False), s_img(True), ship(True, False),
     sec('GAME'), cfg(True, True), '\n', SEED, BG,
     ';; the meteors, in a pool with no limit; the shots and the ships, as before\npin meteors = tasks()\n'
-    'pin shots_l = tasks(3)\npin shots_r = tasks(3)\npin ships = tasks(2)\nspawn @ships Ship(CFG.l, shots_l)\nspawn @ships Ship(CFG.r, shots_r)\n\n',
+    'pin shot_pools = [\n    L = tasks(3),\n    R = tasks(3),\n]\npin ships = tasks(2)\nspawn @ships Ship(CFG.l, shot_pools.L)\nspawn @ships Ship(CFG.r, shot_pools.R)\n\n',
     SPAWNER.replace('\n            ', '\n').lstrip(' ')])
 
 write(6, 'collisions', [
@@ -157,9 +149,9 @@ write(6, 'collisions', [
     BETWEEN, RSIGNAL, MOVE_T, M_IMG, meteor(True), shot(True), s_img(True), ship(True, True),
     sec('GAME'), cfg(True, True), '\n', SEED, BG,
     ';; the meteors, the shots of each ship, and the ships, in pools\npin meteors = tasks()\n'
-    'pin shots_l = tasks(3)\npin shots_r = tasks(3)\npin ships = tasks(2)\nspawn @ships Ship(CFG.l, shots_l)\nspawn @ships Ship(CFG.r, shots_r)\n\n',
+    'pin shot_pools = [\n    L = tasks(3),\n    R = tasks(3),\n]\npin ships = tasks(2)\nspawn @ships Ship(CFG.l, shot_pools.L)\nspawn @ships Ship(CFG.r, shot_pools.R)\n\n',
     'par {\n' + SPAWNER.replace('\n        ', '\n').lstrip(' ').replace(';; Spawns', '    ;; Spawns', 1) +
-    '} with {\n' + COLL.replace('\n        ', '\n').lstrip(' ').replace('loop on :clock', '    loop on :clock', 1) + '}\n'])
+    '} with {\n' + COLL.replace('\n        ', '\n').lstrip(' ').replace('loop on :clock', '    loop on :clock', 1).replace('shots.L', 'shot_pools.L').replace('shots.R', 'shot_pools.R') + '}\n'])
 
 GAME7 = [sec('OBJECTS'), CONST['SHIP_FRAMES'], CONST['SHIP_VEL_MAX'], CONST['SHOT_COLOR'], CONST['METEOR_FRAMES'], CONST['METEOR_AWAIT'], '\n',
          BETWEEN, RSIGNAL, MOVE_T, M_IMG, meteor(True), shot(True), s_img(True), ship(True, True),

@@ -125,13 +125,16 @@ is faster.
 
 @code rocks-06.atm
 
-Each object now shows where it is: `set pub = [ tag=..., rect=... ]`.
-The `pub` of a task can be read from outside, through the pool.
+Each object now shows where it is: its `pub` is its rectangle, tagged
+with its kind: `:M [rect=rect]` for a meteor, `:L` or `:R` for a ship,
+and `:L.shot` or `:R.shot` for its shots (`tag([rect=rect], ...)`). The
+`pub` of a task can be read from outside, through the pool.
 
 At each step of the clock, the main program puts all the objects of the
 four pools in one vector, and compares each pair. A pair that collides
-(but a ship and its own shots, or two meteors) receives `:collided`,
-with `emit @t1 :collided`: an event to that task alone.
+receives `:collided`, with `emit @t1 :collided`, an event to that task
+alone; but not two of the same side: `t1.pub ?? :L` holds for the left
+ship and also for its shots, `:L.shot`, and two meteors are both `:M`.
 
 Each task decides what a collision means. A shot ends; a meteor ends
 with a sound; a ship leaves its `watching :collided`, which aborts its
@@ -150,9 +153,10 @@ with one ship.
 
 The gameplay moves into a task, `Battle`, with the pools inside it.
 `watching :any ships` runs the gameplay while both ships live: when one
-ends, the `watching` ends with its tag (`s`), and aborts the meteors
+ends, the `watching` ends with that ship (`t`), and aborts the meteors
 and the collisions. The battle returns the tag of the winner, the
-other one.
+other one: `match t.pub` gives `:R` for the left ship, `:L` for the
+right.
 
 The main program is now a loop of battles: `await Battle()` spawns one
 and awaits its end. When a battle ends, **all that it spawned ends with
