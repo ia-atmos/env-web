@@ -127,8 +127,8 @@ turn of the loop starts with an empty sky.
 @code birds-07.atm
 
 Each bird now shows where it is: its rectangle is a **field** of the
-task, `task.rect`, which the bird moves and the others read from
-outside as `b.rect`.
+task, `pub.rect` (inside a task, `pub` is the task itself), which the
+bird moves and the others read from outside as `b.rect`.
 
 A third branch of the main `par` checks, at each tick of the clock,
 every pair of birds of the pool (`loop b1 in birds`). When two
