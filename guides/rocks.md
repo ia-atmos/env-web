@@ -150,8 +150,9 @@ with one ship.
 
 The gameplay moves into a task, `Battle`, with the pools inside it.
 `await <ships.L || ships.R>` waits for the first ship that ends; then
-`ships.L ?? :xtask.done` tells whether it was the left one, and the
-battle gives the tag of the winner, the other one.
+`ships.L ?? :xtask.done` tells whether the left one ended, and the same
+for the right one. The battle gives the tag of the winner, the other
+one, or `nil` on a tie, when both end in the same instant.
 
 The main program is now a loop of battles: `await Battle()` spawns one
 and awaits its end. When a battle ends, **all that it spawned ends with
@@ -173,7 +174,7 @@ outside the main loop, with a task that draws them.
 Each turn of the loop now starts with a message that blinks until
 `Enter`: `watching :key.dn &[key=:Enter]` around a loop of 500ms on and
 500ms off. Then a sound, the battle, pinned in `battle`, and a point
-for its winner, `val winner = await battle`.
+for its winner, `val winner = await battle`, if there is one.
 
 ### Exercises
 
