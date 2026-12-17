@@ -1,5 +1,7 @@
 ;; Rocks!, step 2: a ship
 
+import math
+
 pico.open &[
     title = "The Battle of Ships",
     dim   = ['!', w=640, h=480],
@@ -8,91 +10,72 @@ pico.open &[
 ;; ---------------------------------------------------------------------------
 ;; OBJECTS
 
-val SHIP_FRAMES   = 4
-pin SHIP_VEL_MAX  = &[ '%', x=0.4, y=0.4 ]
-
-func between (min, v, max) {
-    ifs {
-        v < min => min
-        v > max => max
-        else    => v
-    }
-}
-
-pin ships_img = [
-    L = pico.layer.images [
-        path  = "imgs/ship-L.gif",
-        sheet = ['#', w=1, h=SHIP_FRAMES],
+pin ships_cfg = [
+    L = [
+        frames = pico.layer.images [
+            path  = "imgs/ship-L.gif",
+            sheet = ['#', w=1, h=4],
+        ],
+        x = [
+            me   = 0.1,
+            lim  = [ '%', x1=0.025, x2=0.45 ],
+        ],
+        ctl = [
+            move  = [ l='a', r='d', u='w', d='s'],
+            frame = [ l=0, r=1, u=2, d=3 ],
+        ],
     ],
 ]
 
-task Ship (V) {
-    val frames = ships_img@(tag(V))     ;; keyed by the tag of the ship
-    pin vel = [x=0,y=0]
-    val rect = [ '%', x=V.x, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
+task Ship () {
+    val me = tag(task)
+    val V = ships_cfg@me
 
+    set task.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
+    pin vel = [x=0,y=0]
     pin acc = [x=0,y=0]
-    var key
-    spawn {
-        par {
-            loop it on :key.dn {
-                match it.key {
-                    V.ctl.move.l => set acc.x = -0.1
-                    V.ctl.move.r => set acc.x =  0.1
-                    V.ctl.move.u => set acc.y = -0.1
-                    V.ctl.move.d => set acc.y =  0.1
-                }
-                set key = it.key
+    var frame = 0
+
+    val task Key (k, dx, dy) {
+        loop {
+            await :key.dn &[key=V.ctl.move@k]
+            set frame = V.ctl.frame@k
+            set acc.x += dx
+            set acc.y += dy
+            defer {
+                set frame = 0
+                set acc.x -= dx
+                set acc.y -= dy
             }
-        } with {
-            loop on :key.up {
-                set key = nil
-                set acc.x = 0
-                set acc.y = 0
-            }
+            await :key.up &[key=V.ctl.move@k]
         }
     }
+    spawn Key(:l, -0.1,  0)
+    spawn Key(:r,  0.1,  0)
+    spawn Key(:u,  0,   -0.1)
+    spawn Key(:d,  0,    0.1)
 
     par {
-        loop on :draw {
-            val frame = match key {
-                V.ctl.move.l => V.ctl.frame.l
-                V.ctl.move.r => V.ctl.frame.r
-                V.ctl.move.u => V.ctl.frame.u
-                V.ctl.move.d => V.ctl.frame.d
-                else => 0
-            }
-            pico.output.draw.layer(frames@frame, rect)
-        }
-    } with {
+        pin max = &[ '%', x=0.4, y=0.4 ]
         loop us on :clock {
             val dt = us / 1000000
-            set vel.x = between(-SHIP_VEL_MAX.x, vel.x+(acc.x*dt), SHIP_VEL_MAX.x)
-            set vel.y = between(-SHIP_VEL_MAX.y, vel.y+(acc.y*dt), SHIP_VEL_MAX.y)
+            set vel.x = math.clamp(vel.x + acc.x*dt) <- (-max.x, max.x)
+            set vel.y = math.clamp(vel.y + acc.y*dt) <- (-max.y, max.y)
 
-            val x = rect.x + (vel.x*dt)
-            val y = rect.y + (vel.y*dt)
-            set rect.x = between(V.lim.x1, x, V.lim.x2)
-            set rect.y = between(0.05, y, 0.95)
+            val x = task.rect.x + vel.x*dt
+            val y = task.rect.y + vel.y*dt
+            set task.rect.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
+            set task.rect.y = math.clamp(y) <- (0.05, 0.95)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(V.frames@frame, task.rect)
         }
     }
 }
 
 ;; ---------------------------------------------------------------------------
 ;; GAME
-
-;; The left ship: its parameters (a table, so that another ship can come)
-
-pin CFG = &[
-    l = :L [
-        x   = 0.1,
-        ctl = [
-            move  = [ l='a', r='d', u='w', d='s'],
-            frame = [ l=0, r=1, u=2, d=3 ],
-        ],
-        lim = [ '%', x1=0.025, x2=0.45 ],
-    ],
-]
 
 ;; BACKGROUND
 spawn {
@@ -101,7 +84,7 @@ spawn {
     }
 }
 
-;; the ship
-spawn Ship(CFG.l)
+;; the ship, with the tag of its side
+spawn :L Ship()
 
 await false

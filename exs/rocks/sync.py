@@ -7,8 +7,7 @@
 # The code is the one of env-pico. Only what one file needs changes: no
 # import between the modules and no table that a module exports; the names
 # that the modules kept apart (the images of the ships and of the meteors,
-# beside the pools of Battle; the table of the ships, V, beside the
-# parameter V of Ship and Shot); and the background, res/bg.png, an RGBA
+# and the table of the ships, beside the pools of Battle); and the background, res/bg.png, an RGBA
 # copy of imgs/bg.png (the browser draws no RGB png, env-pico#31).
 import os, re, sys
 
@@ -26,17 +25,16 @@ def rep (s, a, b):
     assert a in s, a
     return s.replace(a, b)
 
-ts = strip(read('ts.atm'), r'^import ', r'^;; the tasks that battle\.atm spawns', r'^\[Meteor=')
+ts = strip(read('ts.atm'), r'^import ', r'^\[Meteor=')
 ts = rep(ts, 'pin meteors = pico.layer.images [', 'pin meteors_img = pico.layer.images [')
 ts = rep(ts, 'meteors@frame', 'meteors_img@frame')
-ts = rep(ts, 'pin ships = [', 'pin ships_img = [')
-ts = rep(ts, 'ships@(', 'ships_img@(')
+ts = rep(ts, '#meteors', '#meteors_img')
+ts = rep(ts, 'pin ships = [', 'pin ships_cfg = [')
+ts = rep(ts, 'ships@(from.me)', 'ships_cfg@(from.me)')
+ts = rep(ts, 'val V = ships@me', 'val V = ships_cfg@me')
 
-bt = strip(read('battle.atm'), r'^import ', r'^val ts = import', r'^;; the task that main\.atm spawns', r'^Battle\s*$')
-bt = bt.replace('ts.Ship(', 'Ship(').replace('ts.Meteor(', 'Meteor(')
-bt = rep(bt, 'pin V = &[', 'pin CFG = &[')
-bt = rep(bt, 'Ship(V.l,', 'Ship(CFG.l,')
-bt = rep(bt, 'Ship(V.r,', 'Ship(CFG.r,')
+bt = strip(read('battle.atm'), r'^import ', r'^val ts = import', r'^Battle\s*$')
+bt = bt.replace('ts.Ship(', 'Ship(').replace('ts.Meteor', 'Meteor')
 
 mn = strip(read('main.atm'), r'^import ', r'^val Battle = import')
 mn = rep(mn, '"imgs/bg.png"', '"res/bg.png"')
@@ -53,10 +51,9 @@ out = (''';; Rocks!: a spaceship shooter for 2 simultaneous players.
 ;;
 ;; The game of env-pico (exs/rocks), in one file: there, ts.atm (the
 ;; objects), battle.atm (a battle) and main.atm (the game) are modules,
-;; joined with `import`. Here, the images of the ships and of the meteors
-;; are ships_img and meteors_img, apart from the pools of Battle, and the
-;; table of the ships is CFG (a V would hide the parameter V of Ship). The
-;; background is res/bg.png, an RGBA copy of imgs/bg.png (the browser draws
+;; joined with `import`. Here, the images of the meteors and the table of
+;; the ships are meteors_img and ships_cfg, apart from the pools of Battle.
+;; The background is res/bg.png, an RGBA copy of imgs/bg.png (the browser draws
 ;; no RGB png, env-pico#31).
 
 import math, to

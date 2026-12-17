@@ -16,8 +16,7 @@ of env-pico. Each declaration of the program has a comment before it.
 The left ship moves with `W` `A` `S` `D` and shoots with the left
 `Shift`; the right one with the arrows and the right `Shift`. Click on
 the picture before using the keyboard. The program is long: scroll the
-editor to see each part, in sections (`CONSTANTS`, `HELPERS`, `SHIPS`,
-...).
+editor to see each part, in sections (`OBJECTS`, `BATTLE`, `GAME`).
 
 # 1. The background
 
@@ -44,17 +43,21 @@ background, as the first, is always under the rest.
 
 @code rocks-02.atm
 
-A ship is a task, `Ship`, with its parameters in a table, `CFG.l` (the
-left ship): its keys, its limits, its image. The image has 4 frames,
-one per direction, cut by `pico.layer.images`.
+A ship is a task, `Ship`, spawned with a tag, `spawn :L Ship()`: the tag
+is its side, and `tag(task)` reads it inside. With it, the ship takes its
+parameters from the table `ships_cfg`: its image, with 4 frames (one per
+direction, cut by `pico.layer.images`), its limits and its keys.
 
-Inside the task, three loops react side by side:
+The ship keeps its rectangle in a field, `task.rect`, which others can
+read from outside. Inside the task, side by side:
 
-- a key down sets the acceleration (`acc`), and a key up resets it;
-- at each frame, the ship is drawn with the frame of its last key;
+- one small task `Key` per direction: a key down adds to the
+  acceleration (`acc`), and its `defer` takes it back when the key goes
+  up;
 - at each step of the clock, the speed grows with the acceleration, up
   to a maximum, and the position grows with the speed, inside the
-  limits. `between` keeps a value between two others.
+  limits (`math.clamp`);
+- at each frame, the ship is drawn with the frame of its last key.
 
 Positions are in `'%'`, fractions of the screen, so speeds are fractions
 of the screen per second.
@@ -68,18 +71,16 @@ of the screen per second.
 
 @code rocks-03.atm
 
-The second ship is the same task, with other parameters: `CFG.r`, with
-the arrows, the right half of the screen, and its own image. Nothing in
-`Ship` changes.
+The second ship is the same task with the other tag, `:R`: its entry in
+`ships_cfg` has the arrows, the right half of the screen and its own
+image. Nothing in `Ship` changes.
 
-The two ships live in a **pool** of two tasks, `tasks(2)`, and
-`spawn @ships` puts each one there. A pool holds tasks of the same kind,
-and frees each one when it ends. Later, the battle will check the ships
-of this pool against each other.
+The two ships are pinned in a table, `ships.L` and `ships.R`: later, the
+battle reads their rectangles and awaits their end.
 
 ### Exercises
 
-1. Spawn a third ship, in the pool: what happens?
+1. Spawn a third ship, with the tag `:L`: what happens?
 2. Make the right ship start at the top of the screen.
 
 # 4. Shots
@@ -87,14 +88,16 @@ of this pool against each other.
 @code rocks-04.atm
 
 `Shift` fires a shot: the ship spawns a task `Shot` in its pool of
-shots. A pool of 3 is full while 3 shots are on the screen: a fourth
-`spawn` does nothing, which limits the shots of each player.
+shots, given as its parameter. A pool of 3 is full while 3 shots are on
+the screen: a fourth `spawn` does nothing, which limits the shots of
+each player.
 
-A shot moves with `Move_T`, a small physics: it moves a rectangle by a
-speed, and **terminates when the rectangle leaves the screen**
-(`watching ... -> filter`). The shot awaits it in a `par :any`, with the loop
-that draws it: when the move ends, the drawing is aborted, the shot
-ends, and the pool frees it.
+A `Shot` takes a table: its side (`me`), where it starts, and the
+vertical speed of the ship. It tags itself with the side, and moves with
+`Move`, a small physics: it moves a rectangle by a speed, and **ends
+when the rectangle leaves the screen** (`until`). The shot awaits it:
+when the move ends, the shot ends, its drawing with it, and the pool
+frees it.
 
 ### Exercises
 
@@ -105,14 +108,13 @@ ends, and the pool frees it.
 
 @code rocks-05.atm
 
-The meteors come from the top or the bottom, at random, from time to
-time: the main program, at its end, spawns one every 1 to 5 seconds,
-in a pool with no limit, `tasks()`.
+The meteors come from the top or the bottom, from the left or the right,
+at random: a loop spawns one every 1 to 5 seconds, tagged `:M`, in a
+pool with no limit, `tasks()`.
 
-A `Meteor` waits a random moment, crosses the screen with `Move_T`, and
-ends when it leaves. Meanwhile, two more branches of its `par :any`
-draw it, and turn it: its frame changes along its way, faster when it
-is faster.
+A `Meteor` draws itself and turns at once: its frame changes along its
+way, faster when it is faster. It waits a random moment, crosses the
+screen with `Move`, and ends when it leaves.
 
 `math.randomseed` makes each run another game.
 
@@ -125,16 +127,12 @@ is faster.
 
 @code rocks-06.atm
 
-Each object now shows where it is: its `pub` is its rectangle, tagged
-with its kind: `:M [rect=rect]` for a meteor, `:L` or `:R` for a ship,
-and `:L.shot` or `:R.shot` for its shots (`tag([rect=rect], ...)`). The
-`pub` of a task can be read from outside, through the pool.
-
-At each step of the clock, the main program puts all the objects of the
-four pools in one vector, and compares each pair. A pair that collides
-receives `:collided`, with `emit @t1 :collided`, an event to that task
-alone; but not two of the same side: `t1.pub ?? :L` holds for the left
-ship and also for its shots, `:L.shot`, and two meteors are both `:M`.
+At each step of the clock, a task puts all the objects (the two ships,
+the shots and the meteors) in one vector, and compares each pair by
+their fields, `t1.rect` and `t2.rect`. A pair that collides receives
+`:collided`, with `emit @t1 :collided`, an event at that task alone; but
+not two with the same tag: a ship and its shots are both `:L` (or
+`:R`), and two meteors are both `:M`.
 
 Each task decides what a collision means. A shot ends; a meteor ends
 with a sound; a ship leaves its `watching :collided`, which aborts its
@@ -143,8 +141,7 @@ with one ship.
 
 ### Exercises
 
-1. Make the meteors pass through each other's shots harmlessly, but
-   still hit the ships.
+1. Make the meteors collide with each other too.
 2. Make the explosion last a second, and grow twice as big.
 
 # 7. A battle
@@ -152,16 +149,14 @@ with one ship.
 @code rocks-07.atm
 
 The gameplay moves into a task, `Battle`, with the pools inside it.
-`watching :any ships` runs the gameplay while both ships live: when one
-ends, the `watching` ends with that ship (`t`), and aborts the meteors
-and the collisions. The battle returns the tag of the winner, the
-other one: `match t.pub` gives `:R` for the left ship, `:L` for the
-right.
+`await <ships.L || ships.R>` waits for the first ship that ends; then
+`ships.L ?? :xtask.done` tells whether it was the left one, and the
+battle gives the tag of the winner, the other one.
 
 The main program is now a loop of battles: `await Battle()` spawns one
 and awaits its end. When a battle ends, **all that it spawned ends with
-it**: the pools, the shots, the meteors. Nothing is removed by hand,
-and nothing leaks: the next battle starts from nothing.
+it**: the pools, the shots, the meteors, the collisions. Nothing is
+removed by hand, and nothing leaks: the next battle starts from nothing.
 
 ### Exercises
 
@@ -177,7 +172,8 @@ outside the main loop, with a task that draws them.
 
 Each turn of the loop now starts with a message that blinks until
 `Enter`: `watching :key.dn &[key=:Enter]` around a loop of 500ms on and
-500ms off. Then a sound, the battle, and a point for its winner.
+500ms off. Then a sound, the battle, pinned in `battle`, and a point
+for its winner, `val winner = await battle`.
 
 ### Exercises
 
@@ -188,10 +184,15 @@ Each turn of the loop now starts with a message that blinks until
 
 @code rocks-09.atm
 
-The complete game. `P` pauses the battle: `mute battle(true)` stops it
-from reacting to any event, so its objects neither move nor draw, and
-the time does not pass for it. An image shows the pause until `P`
-again, which unmutes it, as it was.
+The complete game. `P` pauses the battle: `mute <!:draw> battle(true)`
+stops it from reacting to any event but `:draw`, so its objects stay on
+the screen but neither move nor hear the keys, and the time does not
+pass for it. An image shows the pause until `P` again, which unmutes
+it, as it was.
+
+When a battle is muted, the language emits `:mute` in it: each `Ship`
+awaits `:mute &[true]` to start its four `Key`s again, which releases
+the keys held at the pause.
 
 The task of the pause lives in the turn of the main loop: when the
 battle ends, the turn ends, and the pause ends with it.
@@ -201,6 +202,5 @@ modules (`main.atm`, `battle.atm`, `ts.atm`), joined with `import`.
 
 ### Exercises
 
-1. Keep drawing the objects of the battle during the pause.
-2. Pause the game also when the window loses the focus, or with
-   `Escape`.
+1. Hide the objects of the battle during the pause.
+2. Pause the game also with `Escape`.
