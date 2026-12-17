@@ -25,7 +25,7 @@ program and click **Run**. The button `>` goes to the next step.
 
 # 01-tasks
 
-1. Spawn a third task, `t3`, with `3`, and print its `pub` with the
+1. Spawn a third task, `t3`, with `3`, and print its `id` with the
    other two.
 2. Emit `:Y` before `:X`. Why does nothing print at that point?
 
