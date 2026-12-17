@@ -42,10 +42,10 @@ pin ships_cfg = [
 ]
 
 task Ship () {
-    val me = tag(task)
+    val me = tag(pub)
     val V = ships_cfg@me
 
-    set task.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
+    set pub.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
     pin acc = [x=0,y=0]
     var frame = 0
@@ -76,14 +76,14 @@ task Ship () {
             set vel.x = math.clamp(vel.x + acc.x*dt) <- (-max.x, max.x)
             set vel.y = math.clamp(vel.y + acc.y*dt) <- (-max.y, max.y)
 
-            val x = task.rect.x + vel.x*dt
-            val y = task.rect.y + vel.y*dt
-            set task.rect.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
-            set task.rect.y = math.clamp(y) <- (0.05, 0.95)
+            val x = pub.rect.x + vel.x*dt
+            val y = pub.rect.y + vel.y*dt
+            set pub.rect.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
+            set pub.rect.y = math.clamp(y) <- (0.05, 0.95)
         }
     } with {
         loop on :draw {
-            pico.output.draw.layer(V.frames@frame, task.rect)
+            pico.output.draw.layer(V.frames@frame, pub.rect)
         }
     }
 }

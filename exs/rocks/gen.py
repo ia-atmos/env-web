@@ -53,12 +53,12 @@ def meteor (collide):
     m = task('Meteor') + '\n'
     if not collide:
         m = rep(m, '''    par :any {
-        await Move(task.rect, [x=vx,y=vy])
+        await Move(pub.rect, [x=vx,y=vy])
     } with {
         await :collided
         pico.output.sound "snds/meteor.wav"
     }
-''', '''    await Move(task.rect, [x=vx,y=vy])
+''', '''    await Move(pub.rect, [x=vx,y=vy])
 ''')
     return m
 
@@ -68,9 +68,9 @@ def shot (collide):
         s = rep(s, '''    par :any {
         await :collided
     } with {
-        await Move(task.rect, [x=vx, y=from.vy])
+        await Move(pub.rect, [x=vx, y=from.vy])
     }
-''', '''    await Move(task.rect, [x=vx, y=from.vy])
+''', '''    await Move(pub.rect, [x=vx, y=from.vy])
 ''')
     return s
 
@@ -96,7 +96,7 @@ def ship (shots, collide, pause=False):
         s = rep(s, '''            loop on :key.dn &[key=V.ctl.shot] {
                 spawn @shots Shot [
                     me  = me,
-                    pos = task.rect,
+                    pos = pub.rect,
                     vy  = vel.y,
                 ]
             }

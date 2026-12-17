@@ -73,7 +73,7 @@ task Meteor (from) {
 
     var frame = 0
 
-    set task.rect = [ '%', x=math.random(), y=y, w=0.075, h=0.1 ]
+    set pub.rect = [ '%', x=math.random(), y=y, w=0.075, h=0.1 ]
 
     spawn {
         par {
@@ -85,7 +85,7 @@ task Meteor (from) {
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(meteors_img@frame, task.rect)
+                pico.output.draw.layer(meteors_img@frame, pub.rect)
             }
         }
     }
@@ -93,7 +93,7 @@ task Meteor (from) {
     val dt = math.random(10, 5000)
     await (dt * 1ms)
     par :any {
-        await Move(task.rect, [x=vx,y=vy])
+        await Move(pub.rect, [x=vx,y=vy])
     } with {
         await :collided
         pico.output.sound "snds/meteor.wav"
@@ -101,30 +101,30 @@ task Meteor (from) {
 }
 
 val task Shot (from) {
-    tag(task, from.me)
+    tag(pub, from.me)
     pico.output.sound "snds/shot.wav"
     val vx = 0.33 * ships_cfg@(from.me).x.shot
-    set task.rect = [ '%', x=from.pos.x, y=from.pos.y, w=0.02, h=0.01 ]
+    set pub.rect = [ '%', x=from.pos.x, y=from.pos.y, w=0.02, h=0.01 ]
 
     spawn {
         loop on :draw {
             pico.set.pencil &[ color=[r=0xFF,g=0xFF,b=0x88] ]
-            pico.output.draw.rect(task.rect)
+            pico.output.draw.rect(pub.rect)
         }
     }
 
     par :any {
         await :collided
     } with {
-        await Move(task.rect, [x=vx, y=from.vy])
+        await Move(pub.rect, [x=vx, y=from.vy])
     }
 }
 
 task Ship (shots) {
-    val me = tag(task)
+    val me = tag(pub)
     val V = ships_cfg@me
 
-    set task.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
+    set pub.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
     pin acc = [x=0,y=0]
     var frame = 0
@@ -153,7 +153,7 @@ task Ship (shots) {
             loop on :key.dn &[key=V.ctl.shot] {
                 spawn @shots Shot [
                     me  = me,
-                    pos = task.rect,
+                    pos = pub.rect,
                     vy  = vel.y,
                 ]
             }
@@ -164,14 +164,14 @@ task Ship (shots) {
                 set vel.x = math.clamp(vel.x + acc.x*dt) <- (-max.x, max.x)
                 set vel.y = math.clamp(vel.y + acc.y*dt) <- (-max.y, max.y)
 
-                val x = task.rect.x + vel.x*dt
-                val y = task.rect.y + vel.y*dt
-                set task.rect.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
-                set task.rect.y = math.clamp(y) <- (0.05, 0.95)
+                val x = pub.rect.x + vel.x*dt
+                val y = pub.rect.y + vel.y*dt
+                set pub.rect.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
+                set pub.rect.y = math.clamp(y) <- (0.05, 0.95)
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(V.frames@frame, task.rect)
+                pico.output.draw.layer(V.frames@frame, pub.rect)
             }
         }
     }
@@ -185,7 +185,7 @@ task Ship (shots) {
         } with {
             loop on :draw {
                 pico.set.pencil &[ color=:red ]
-                pico.output.draw.oval [ '%', x=task.rect.x, y=task.rect.y, w=d, h=d ]
+                pico.output.draw.oval [ '%', x=pub.rect.x, y=pub.rect.y, w=d, h=d ]
             }
         }
     }

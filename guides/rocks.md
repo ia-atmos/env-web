@@ -44,11 +44,11 @@ background, as the first, is always under the rest.
 @code rocks-02.atm
 
 A ship is a task, `Ship`, spawned with a tag, `spawn :L Ship()`: the tag
-is its side, and `tag(task)` reads it inside. With it, the ship takes its
+is its side, and `tag(pub)` reads it inside. With it, the ship takes its
 parameters from the table `ships_cfg`: its image, with 4 frames (one per
 direction, cut by `pico.layer.images`), its limits and its keys.
 
-The ship keeps its rectangle in a field, `task.rect`, which others can
+The ship keeps its rectangle in a field, `pub.rect`, which others can
 read from outside. Inside the task, side by side:
 
 - one small task `Key` per direction: a key down adds to the
