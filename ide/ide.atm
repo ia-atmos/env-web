@@ -23,13 +23,14 @@ func sample () {
 
 task Samples () {
     sample()
-    loop on :change [id=:mode] {
+    loop on :change &[id=:mode] {
         sample()
     }
 }
 
 task Guide () {
-    val info = vector.slices((await web.fetch("g/" ++ guide ++ "/info")).text, "\n")
+    val r = await web.fetch("g/" ++ guide ++ "/info")
+    val info = vector.slices(r.text, "\n")
     val n = #info - 1                       ;; info@0 is the mode, then the titles
     web.set(:guides, "value", guide)
     web.set(:mode,   "value", to.bytes(info@0))
@@ -45,10 +46,13 @@ task Guide () {
         web.set(:step, "value", to.string(i))
         ;; another choice while the step loads is not lost: it ends the load
         val e = par :any {
-            web.set(:text, "innerHTML", (await web.fetch(url ++ "/text")).text)
-            val code = (await web.fetch(url ++ "/code")).text
+            val text = await web.fetch(url ++ "/text")
+            web.set(:text, "innerHTML", text.text)
+            val c = await web.fetch(url ++ "/code")
+            val code = c.text
             web.set(:code, "value", code)
-            web.set(:mode, "value", (await web.fetch(url ++ "/mode")).text)   ;; a step may have its own
+            val mode = await web.fetch(url ++ "/mode")         ;; a step may have its own
+            web.set(:mode, "value", mode.text)
             if static {
                 web.set(:code, "attr.data-orig", code)
                 web.set(:code, "attr.data-page", url ++ "/main.html")
@@ -57,7 +61,7 @@ task Guide () {
             web.set(:text, "attr.data-step", to.string(i))    ;; the step shown
             await false
         } with {
-            await <:change [id=:step] || :click [id=:prev] || :click [id=:next] || :click [id=:reset]>
+            await <:change &[id=:step] || :click &[id=:prev] || :click &[id=:next] || :click &[id=:reset]>
         }
         match e.id {
             :prev => { set i = math.max(1, i-1) }
@@ -74,12 +78,12 @@ pin side = if is.deep(guide, "") {
 }
 
 loop {
-    await :click [id=:run]
+    await :click &[id=:run]
     ;; Stop ends the program, or the compile in course
-    watching :click [id=:stop] {
+    watching :click &[id=:stop] {
         loop {
             ;; another Run starts over: a request in course is cancelled
-            watching :click [id=:run] {
+            watching :click &[id=:run] {
                 web.set(:busy, "hidden", true)
                 val code = web.get(:code, "value")
                 if static && is.deep(code, web.get(:code, "attr.data-orig")) {

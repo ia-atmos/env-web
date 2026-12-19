@@ -34,7 +34,7 @@ loop {
     ;; gives the result
     set msg = par :any {
         ;; cancel: the key Escape puts the square back
-        await :key.dn -> filter \{ it.key == :Escape }
+        await :key.dn &[key=:Escape]
         set rect.x = orig.x
         set rect.y = orig.y
         "cancelled"
