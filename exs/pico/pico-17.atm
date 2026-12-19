@@ -1,13 +1,26 @@
 pico.open()
 val box = ['%', x=0.5, y=0.5, w=0.4, h=0.4]
-var over = false        ;; whether the mouse is over the box
 
-spawn {
+func over () {
+    pico.vs.pos.rect(pico.get.mouse('%'), box)
+}
+
+task Box (color) {
     loop on :draw {
-        pico.set.pencil [ color=(if over => :red => :white) ]
+        pico.set.pencil [ color=color ]
         pico.output.draw.rect(box)
     }
 }
-loop on :mouse.motion {
-    set over = pico.vs.pos.rect(pico.get.mouse('%'), box)
+
+;; two phases: out of the box, and over it; a move across the border
+;; passes to the other
+loop {
+    ::out::
+    watching :mouse.motion -> filter \{ over() } {
+        await Box(:white)
+    }
+    ::over::
+    watching :mouse.motion -> filter \{ !over() } {
+        await Box(:red)
+    }
 }

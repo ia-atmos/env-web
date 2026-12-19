@@ -298,8 +298,11 @@ the last one) and moves the walker by a third of the screen per second.
 @code pico-17.atm
 
 `pico.vs.*` compares positions and shapes: `pico.vs.pos.rect` says
-whether a point is inside a rectangle. Here each move of the mouse
-checks it, and the box is red while the mouse is over it.
+whether a point is inside a rectangle. Here the program has two phases,
+labeled `::out::` and `::over::`: each one draws the box with its color
+until a move of the mouse crosses the border (a `watching` with a
+filter), and then the loop goes to the other. No variable says where
+the mouse is: the phase is the line where the program is.
 
 `pico.get.mouse('%')` gives the mouse in the same mode as the box, so
 that both are compared in the same units.
