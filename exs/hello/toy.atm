@@ -2,47 +2,63 @@
 pico.open [ title="Drag, Click, or Cancel" ]
 
 var rect = ['!', x=50, y=50, w=20, h=20]
-var text = "drag or click"
 
 spawn {
     loop on :draw {
         pico.output.draw.rect(rect)
-        pico.output.draw.text(text, ['!', x=50, y=85, h=8])
     }
 }
 
+;; a text under the square, while the task lives
+task Text (s) {
+    loop on :draw {
+        pico.output.draw.text(s, &['!', x=50, y=85, h=8])
+    }
+}
+
+var msg = "drag or click"       ;; the result of the last gesture
 loop {
-    ;; 1. a press on the rectangle
-    await :mouse.button.dn -> filter \{ pico.vs.pos.rect(pico.get.mouse('!'), rect) }
+    ;; 1. the result, until a press on the square
+    watching :mouse.button.dn -> filter \{ pico.vs.pos.rect(pico.get.mouse('!'), rect) } {
+        await Text(msg)
+    }
     val click = pico.get.mouse('!')
     val orig  = [x=rect.x, y=rect.y]
-    set text = "..."
+    val func follow () {
+        val m = pico.get.mouse('!')
+        set rect.x = orig.x + (m.x - click.x)
+        set rect.y = orig.y + (m.y - click.y)
+    }
 
-    ;; 2. one of three gestures: the first to end aborts the others
-    par :any {
-        ;; cancel: the key Escape puts the rectangle back
+    ;; 2. one of three gestures: the first to end aborts the others, and
+    ;; gives the result
+    set msg = par :any {
+        ;; cancel: the key Escape puts the square back
         await :key.dn -> filter \{ it.key == :Escape }
         set rect.x = orig.x
         set rect.y = orig.y
-        set text = "cancelled"
+        "cancelled"
     } with {
-        ;; drag: a motion, then the release
+        ;; drag: a motion, then the square follows the mouse until the
+        ;; release
+        watching :mouse.motion {
+            await Text("...")
+        }
+        follow()
         par :any {
-            await :mouse.motion
-            set text = "dragging"
-            await :mouse.button.up
-            set text = "dragged"
+            await Text("dragging")
         } with {
             loop on :mouse.motion {
-                val m = pico.get.mouse('!')
-                set rect.x = orig.x + (m.x - click.x)
-                set rect.y = orig.y + (m.y - click.y)
+                follow()
             }
+        } with {
+            await :mouse.button.up
         }
+        "dragged"
     } with {
         ;; click: the release, with no motion (it comes last: after a
         ;; drag, the release ends the drag first)
         await :mouse.button.up
-        set text = "clicked"
+        "clicked"
     }
 }

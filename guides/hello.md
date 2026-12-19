@@ -40,20 +40,24 @@ that did not move. This is a
 to compare ways of handling input. Try the three gestures on the
 square.
 
-A task draws the square and the text at each frame (`loop on :draw`).
-The main loop is the sequence of a gesture: it awaits a press on the
-square (`await :mouse.button.dn -> filter \{ ... }`), and then the three possible endings run side
-by side in a `par :any`. The first to end aborts the others:
+A task draws the square at each frame (`loop on :draw`), and a task
+`Text` draws a text under it while it lives. The main loop is the
+sequence of a gesture: it shows the result of the last one until a
+press on the square (`watching :mouse.button.dn -> filter \{ ... }`),
+and then the three possible endings run side by side in a `par :any`.
+The first to end aborts the others, and its last value is the result:
 
 - the cancel awaits `Escape`, and puts the square back;
-- the drag awaits a motion and then the release, while an inner loop
-  moves the square with the mouse;
+- the drag shows `...` until a motion, and then `dragging`, while the
+  square follows the mouse, until the release;
 - the click awaits the release.
 
 After a drag, the release ends both the drag and the click: the drag
 comes first, so it wins, and no variable has to remember whether the
-mouse moved. The order of the branches is the order in which they
-react, always the same.
+mouse moved. Each phase draws its own text, so no variable says which
+phase is running either: the phase is the line where the program is.
+The order of the branches is the order in which they react, always the
+same.
 
 ### Exercises
 
