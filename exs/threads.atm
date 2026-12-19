@@ -5,15 +5,16 @@
 
 import to
 
-web.new(:p,   [id="open", text="open: 0"])
-web.new(:div, [id="tree"])
+web.new(:p,   [id=:open, text="open: 0"])
+web.new(:div, [id=:tree])
 
 val senders = ["alice", "bob", "chico", "diana"]
 
 task Thread (n) {
-    val id = "t" ++ to.string(n)
-    val x  = id ++ "-x"
-    web.new(:details, [id=id, parent="tree", open=true,
+    ;; ids built at run time: tags made once from their names
+    val id = to.tag("t" ++ to.string(n), :name)
+    val x  = to.tag("t" ++ to.string(n) ++ "_x", :name)
+    web.new(:details, [id=id, parent=:tree, open=true,
         web.new(:summary, [text = senders@(n % #senders) ++ ": thread " ++ to.string(n)]),
         web.new(:button,  [id=x, text="remove"]),
     ])
@@ -34,7 +35,7 @@ spawn {     ;; how many are open
     var n = 0
     loop e on :toggle {
         set n += (e.open && 1 || -1)
-        web.set("open", "text", "open: " ++ to.string(n))
+        web.set(:open, "text", "open: " ++ to.string(n))
     }
 }
 

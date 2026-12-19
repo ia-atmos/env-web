@@ -4,36 +4,36 @@
 
 import to
 
-web.set("num", "text", 10)
-web.set("num", "text", web.get("num", "text") ++ "/" ++ to.string(web.get("box", "checked")))
+web.set(:num, "text", 10)
+web.set(:num, "text", web.get(:num, "text") ++ "/" ++ to.string(web.get(:box, "checked")))
 
 spawn {
-    loop e on :input [id="name"] {
-        web.set("echo", "text", e.value)
+    loop e on :input [id=:name] {
+        web.set(:echo, "text", e.value)
     }
 }
 spawn {
-    loop e on :change [id="box"] {
-        web.set("echo", "class.on", e.value)
-        web.set("state", "text", web.get("box", "checked") && "checked" || "unchecked")
+    loop e on :change [id=:box] {
+        web.set(:echo, "class.on", e.value)
+        web.set(:state, "text", web.get(:box, "checked") && "checked" || "unchecked")
     }
 }
 spawn {
     loop e on :key.dn {     ;; a printable key is a char, the others a key
-        web.set("key", "text", if e.char => to.stringf("char %c key %c", e.char, e.key) => to.stringf("key %s", e.key))
+        web.set(:key, "text", if e.char => to.stringf("char %c key %c", e.char, e.key) => to.stringf("key %s", e.key))
     }
 }
 spawn {
-    loop on :click [id="hide"] {
-        web.set("echo", "hidden", true)
+    loop on :click [id=:hide] {
+        web.set(:echo, "hidden", true)
     }
 }
 spawn {
-    loop on :click [id="color"] {    ;; the click is on the span inside
-        web.set("echo", "style.color", "rgb(255, 0, 0)")
-        web.set("color2", "text", web.get("echo", "style.color"))
+    loop on :click [id=:color] {    ;; the click is on the span inside
+        web.set(:echo, "style.color", "rgb(255, 0, 0)")
+        web.set(:color2, "text", web.get(:echo, "style.color"))
     }
 }
 
-await :click [id="bad"]
-web.set("nope", "text", "x")
+await :click [id=:bad]
+web.set(:nope, "text", "x")

@@ -15,25 +15,25 @@ named by its `id`, as in the HTML:
 ```
 import to
 
-web.set("msg", "text", "running")
+web.set(:msg, "text", "running")
 
-watching :click [id="stop"] {
+watching :click [id=:stop] {
     spawn {
         var s = 0
         loop {
             await 1s
             set s += 1
-            web.set("secs", "text", to.string(s))
+            web.set(:secs, "text", to.string(s))
         }
     }
     var n = 0
-    loop on :click [id="inc"] {
+    loop on :click [id=:inc] {
         set n += 1
-        web.set("count", "text", to.string(n))
+        web.set(:count, "text", to.string(n))
     }
 }
 
-web.set("msg", "text", "stopped")
+web.set(:msg, "text", "stopped")
 ```
 
 Status: experimental.
@@ -90,7 +90,10 @@ uses:
 ```
 
 The program starts when the script loads, and finds the elements by
-their ids. Elements that the program creates itself (`web.new`) need not
+their ids, which it names as tags: `:count` is the element with
+`id="count"`. An id of the page is a plain name (letters, digits, `_`),
+and an id built at run time is made a tag once,
+`to.tag("t" ++ to.string(n), :name)`. Elements that the program creates itself (`web.new`) need not
 be in the page. The files are static: any server of files works, but
 not `file://` (the browser does not load WebAssembly from a disk).
 
@@ -108,6 +111,7 @@ env-web/atmos-web env-web/exs/counter.atm out
 
 The environment is [`env/web/`](env/web/env.atm) (the header of its
 `env.atm` documents it in full).
+An `id` is a tag, in the events and in the functions.
 
 | Event | |
 |-------|-|

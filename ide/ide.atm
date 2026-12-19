@@ -11,19 +11,19 @@
 ;; gives it. An edited program goes to the compile server, at the address
 ;; that the page gives (`run` with serve.py, `run.cgi` on the site).
 
-import math, to, vector
+import is, math, to, vector
 
-val guide  = web.get("guide",  "content")
-val static = web.get("static", "content") ?? ("1")
-val server = web.get("server", "content")
+val guide  = web.get(:guide,  "content")
+val static = is.deep(web.get(:static, "content"), "1")
+val server = web.get(:server, "content")
 
 func sample () {
-    web.set("code", "value", web.get("sample-" ++ web.get("mode", "value"), "value"))
+    web.set(:code, "value", web.get(to.tag("sample_" ++ web.get(:mode, "value"), :name), "value"))
 }
 
 task Samples () {
     sample()
-    loop on :change [id="mode"] {
+    loop on :change [id=:mode] {
         sample()
     }
 }
@@ -31,85 +31,85 @@ task Samples () {
 task Guide () {
     val info = vector.slices((await web.fetch("g/" ++ guide ++ "/info")).text, "\n")
     val n = #info - 1                       ;; info@0 is the mode, then the titles
-    web.set("guides", "value", guide)
-    web.set("mode",   "value", to.bytes(info@0))
-    web.set("mode",   "disabled", true)     ;; the mode is that of the guide
+    web.set(:guides, "value", guide)
+    web.set(:mode,   "value", to.bytes(info@0))
+    web.set(:mode,   "disabled", true)     ;; the mode is that of the guide
     loop k in (1,n+1) {
-        web.new(:option, [parent="step", value=to.string(k), text=to.string(k) ++ ". " ++ info@(k)])
+        web.new(:option, [parent=:step, value=to.string(k), text=to.string(k) ++ ". " ++ info@(k)])
     }
-    web.set("body", "class.guide", true)
+    web.set(:body, "class.guide", true)
 
     var i = 1
     loop {
         val url = "g/" ++ guide ++ "/" ++ to.string(i)
-        web.set("step", "value", to.string(i))
+        web.set(:step, "value", to.string(i))
         ;; another choice while the step loads is not lost: it ends the load
         val e = par :any {
-            web.set("text", "innerHTML", (await web.fetch(url ++ "/text")).text)
+            web.set(:text, "innerHTML", (await web.fetch(url ++ "/text")).text)
             val code = (await web.fetch(url ++ "/code")).text
-            web.set("code", "value", code)
-            web.set("mode", "value", (await web.fetch(url ++ "/mode")).text)   ;; a step may have its own
+            web.set(:code, "value", code)
+            web.set(:mode, "value", (await web.fetch(url ++ "/mode")).text)   ;; a step may have its own
             if static {
-                web.set("code", "attr.data-orig", code)
-                web.set("code", "attr.data-page", url ++ "/main.html")
+                web.set(:code, "attr.data-orig", code)
+                web.set(:code, "attr.data-page", url ++ "/main.html")
             }
-            web.set("text", "scrollTop", 0)
-            web.set("text", "attr.data-step", to.string(i))    ;; the step shown
+            web.set(:text, "scrollTop", 0)
+            web.set(:text, "attr.data-step", to.string(i))    ;; the step shown
             await false
         } with {
-            await <:change [id="step"] || :click [id="prev"] || :click [id="next"] || :click [id="reset"]>
+            await <:change [id=:step] || :click [id=:prev] || :click [id=:next] || :click [id=:reset]>
         }
         match e.id {
-            ("prev") => { set i = math.max(1, i-1) }
-            ("next") => { set i = math.min(n, i+1) }
-            ("step") => { set i = to.number(e.value) }
+            :prev => { set i = math.max(1, i-1) }
+            :next => { set i = math.min(n, i+1) }
+            :step => { set i = to.number(e.value) }
         }
     }
 }
 
-pin side = if guide ?? ("") {
+pin side = if is.deep(guide, "") {
     spawn Samples()
 } else {
     spawn Guide()
 }
 
 loop {
-    await :click [id="run"]
+    await :click [id=:run]
     ;; Stop ends the program, or the compile in course
-    watching :click [id="stop"] {
+    watching :click [id=:stop] {
         loop {
             ;; another Run starts over: a request in course is cancelled
-            watching :click [id="run"] {
-                web.set("busy", "hidden", true)
-                val code = web.get("code", "value")
-                if static && (code ?? web.get("code", "attr.data-orig")) {
+            watching :click [id=:run] {
+                web.set(:busy, "hidden", true)
+                val code = web.get(:code, "value")
+                if static && is.deep(code, web.get(:code, "attr.data-orig")) {
                     ;; as the guide gives it: its page is already compiled
-                    web.set("log", "class.error", false)
-                    web.set("log", "text", "")
-                    web.set("runner", "src", web.get("code", "attr.data-page"))
+                    web.set(:log, "class.error", false)
+                    web.set(:log, "text", "")
+                    web.set(:runner, "src", web.get(:code, "attr.data-page"))
                 } else {
-                    web.set("log", "class.error", false)
-                    web.set("runner", "src", "about:blank")
-                    web.set("busy", "hidden", false)
-                    val url = server ++ "?mode=" ++ web.get("mode", "value") ++ "&guide=" ++ guide
+                    web.set(:log, "class.error", false)
+                    web.set(:runner, "src", "about:blank")
+                    web.set(:busy, "hidden", false)
+                    val url = server ++ "?mode=" ++ web.get(:mode, "value") ++ "&guide=" ++ guide
                     ;; as a form, in base64: the filter of the host (mod_security)
                     ;; refuses a body that looks like code
                     val r = await web.fetch(url, [method="POST", type="application/x-www-form-urlencoded",
                                                   body="src=" ++ web.base64(code)])
-                    web.set("busy", "hidden", true)
-                    web.set("log", "class.error", !r.ok)
+                    web.set(:busy, "hidden", true)
+                    web.set(:log, "class.error", !r.ok)
                     if r.ok {
-                        web.set("log", "text", "")
-                        web.set("runner", "src", r.text)
+                        web.set(:log, "text", "")
+                        web.set(:runner, "src", r.text)
                     } else {
-                        web.set("log", "text", if r.status == 400 => r.text => "The compile server did not answer (status " ++ to.string(r.status) ++ ").")
+                        web.set(:log, "text", if r.status == 400 => r.text => "The compile server did not answer (status " ++ to.string(r.status) ++ ").")
                     }
                 }
                 await false
             }
         }
     }
-    web.set("busy", "hidden", true)
-    web.set("log", "class.error", false)
-    web.set("runner", "src", "about:blank")
+    web.set(:busy, "hidden", true)
+    web.set(:log, "class.error", false)
+    web.set(:runner, "src", "about:blank")
 }
