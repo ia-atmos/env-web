@@ -150,7 +150,7 @@ with one ship.
 
 The gameplay moves into a task, `Battle`, with the pools inside it.
 `await <ships.L || ships.R>` waits for the first ship that ends; then
-`ships.L ?? :xtask.done` tells whether the left one ended, and the same
+`ships.L ?? ::done::` tells whether the left one ended, and the same
 for the right one. The battle gives the tag of the winner, the other
 one, or `nil` on a tie, when both end in the same instant.
 

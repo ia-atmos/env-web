@@ -252,7 +252,7 @@ task Battle () {
 
     ;; waits dead ship: the other one wins, none on a tie
     await <ships.L || ships.R>
-    val l, r = (ships.L ?? :xtask.done, ships.R ?? :xtask.done)
+    val l, r = (ships.L ?? ::done::, ships.R ?? ::done::)
     ifs {
         l && r => nil
         l => :R
