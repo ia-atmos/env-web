@@ -5,6 +5,6 @@ pico.set.scene [
 ]
 
 loop on :draw {
-    pico.output.draw.rect [ '#', x=3, y=3, w=1, h=1 ]
-    pico.output.draw.rect [ '#', x=5, y=1, w=2, h=1, anchor=:NE ]
+    pico.output.draw.rect &[ '#', x=3, y=3, w=1, h=1 ]
+    pico.output.draw.rect &[ '#', x=5, y=1, w=2, h=1, anchor=:NE ]
 }

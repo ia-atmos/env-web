@@ -1,4 +1,4 @@
-pico.open [ title="Configure" ]
+pico.open &[ title="Configure" ]
 pico.set.dim [ '!', w=200, h=200 ]      ;; the world and the window: 200x200
 
 loop on :draw {

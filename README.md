@@ -17,7 +17,7 @@ import to
 
 web.set(:msg, "text", "running")
 
-watching :click [id=:stop] {
+watching :click &[id=:stop] {
     spawn {
         var s = 0
         loop {
@@ -27,7 +27,7 @@ watching :click [id=:stop] {
         }
     }
     var n = 0
-    loop on :click [id=:inc] {
+    loop on :click &[id=:inc] {
         set n += 1
         web.set(:count, "text", to.string(n))
     }

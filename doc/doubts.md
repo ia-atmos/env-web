@@ -53,3 +53,13 @@ conservative side.
 - Choice: not rewritten here: env-pico reviewed them in its own review
   (b68fc365), and env-web mirrors it (sync.py, gen.py, the pin). The
   guides describe the code as it is.
+
+## 7. SHOULD idioms left as they are
+
+- `no-unused-val`: `val _ = :black` in `exs/pico/pico-05.atm` is used: it
+  names the empty pixel of the image drawn with `_`, `o`, `x`.
+- `frozen-literal-call`: only tables whose contents are all literals are
+  `&[...]`; a table that reads a variable (`x=p.x`, `color=color`) stays a
+  table made at each call. `web.fetch`'s `body` is computed: it stays.
+- `function-by-name`: `-> filter \{ over() }` in pico-17 stays: `over`
+  takes no argument, and the filter passes `it`.

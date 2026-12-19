@@ -8,12 +8,12 @@ web.set(:num, "text", 10)
 web.set(:num, "text", web.get(:num, "text") ++ "/" ++ to.string(web.get(:box, "checked")))
 
 spawn {
-    loop e on :input [id=:name] {
+    loop e on :input &[id=:name] {
         web.set(:echo, "text", e.value)
     }
 }
 spawn {
-    loop e on :change [id=:box] {
+    loop e on :change &[id=:box] {
         web.set(:echo, "class.on", e.value)
         web.set(:state, "text", web.get(:box, "checked") && "checked" || "unchecked")
     }
@@ -24,16 +24,16 @@ spawn {
     }
 }
 spawn {
-    loop on :click [id=:hide] {
+    loop on :click &[id=:hide] {
         web.set(:echo, "hidden", true)
     }
 }
 spawn {
-    loop on :click [id=:color] {    ;; the click is on the span inside
+    loop on :click &[id=:color] {    ;; the click is on the span inside
         web.set(:echo, "style.color", "rgb(255, 0, 0)")
         web.set(:color2, "text", web.get(:echo, "style.color"))
     }
 }
 
-await :click [id=:bad]
+await :click &[id=:bad]
 web.set(:nope, "text", "x")

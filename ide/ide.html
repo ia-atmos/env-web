@@ -65,10 +65,10 @@
 import to
 
 web.new(:p, [
-    web.new(:button, [id=:inc, text="+1"]),
-    web.new(:span,   [id=:count, text=" 0"]),
+    web.new(:button, &[id=:inc, text="+1"]),
+    web.new(:span,   &[id=:count, text=" 0"]),
 ])
-web.new(:p, [id=:secs, text="0 s"])
+web.new(:p, &[id=:secs, text="0 s"])
 
 spawn {
     var s = 0
@@ -80,7 +80,7 @@ spawn {
 }
 
 var n = 0
-loop on :click [id=:inc] {
+loop on :click &[id=:inc] {
     set n += 1
     web.set(:count, "text", " " ++ to.string(n))
 }
@@ -100,7 +100,7 @@ pico.open()
 
 spawn {
     loop on :draw {
-        pico.output.draw.rect ['%', x=0.5, y=0.5, w=0.5, h=0.5]
+        pico.output.draw.rect &['%', x=0.5, y=0.5, w=0.5, h=0.5]
     }
 }
 

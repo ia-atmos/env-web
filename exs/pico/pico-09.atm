@@ -3,7 +3,7 @@ var src = ['%', x=0.5, y=0.5, w=1, h=1]    ;; the visible region of the world
 
 spawn {
     loop on :draw {
-        pico.output.draw.image("res/open.png", ['%', x=0.5, y=0.5, w=0.5, h=0.5])
+        pico.output.draw.image("res/open.png", &['%', x=0.5, y=0.5, w=0.5, h=0.5])
     }
 }
 

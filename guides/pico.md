@@ -71,13 +71,14 @@ again: what it draws is the whole picture.
 
 @code pico-04.atm
 
-`pico.set.pencil [color=...]` sets the color of what is drawn next. A
+`pico.set.pencil &[color=...]` sets the color of what is drawn next
+(`&[...]`: a table of constants, made once, not at each call). A
 color is a name (`:red`), a number `0xRRGGBB`, or a table of red,
 green, blue and alpha. In `'%'`, the parts go from 0 to 1, and an alpha
 of 0.5 is half transparent: the green square shows the red one under
 it.
 
-`pico.set.effect [color=...]` is the color of the background, which
+`pico.set.effect &[color=...]` is the color of the background, which
 fills the window at each clear.
 
 ### Exercises
@@ -336,8 +337,8 @@ font, the default.
 here, of the whole window. In the browser, the file is not written to
 a disk: the page downloads it, as `picture.png`.
 
-`loop on :key.dn [char='s']` awaits only the key S: the table after the
-event filters its fields.
+`loop on :key.dn &[char='s']` awaits only the key S: the table after the
+event, constant, filters its fields.
 
 ### Exercises
 

@@ -3,7 +3,7 @@ var p = ['!', x=50, y=50]     ;; where the last click was
 
 spawn {
     loop on :draw {
-        pico.set.pencil [ color=:yellow ]
+        pico.set.pencil &[ color=:yellow ]
         pico.output.draw.rect [ '!', x=p.x, y=p.y, w=10, h=10 ]
     }
 }

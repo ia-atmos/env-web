@@ -5,5 +5,5 @@ pico.set.scene [
 ]
 
 loop on :draw {
-    pico.output.draw.image("res/open.png", ['%', x=0.5, y=0.5, w=0.8, h=0.8])
+    pico.output.draw.image("res/open.png", &['%', x=0.5, y=0.5, w=0.8, h=0.8])
 }

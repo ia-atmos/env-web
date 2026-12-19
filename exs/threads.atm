@@ -5,8 +5,8 @@
 
 import to
 
-web.new(:p,   [id=:open, text="open: 0"])
-web.new(:div, [id=:tree])
+web.new(:p,   &[id=:open, text="open: 0"])
+web.new(:div, &[id=:tree])
 
 val senders = ["alice", "bob", "chico", "diana"]
 
