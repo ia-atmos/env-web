@@ -43,7 +43,7 @@ square.
 A task draws the square at each frame (`loop on :draw`), and a task
 `Text` draws a text under it while it lives. The main loop is the
 sequence of a gesture: it shows the result of the last one until a
-press on the square (`watching :mouse.button.dn -> filter \{ ... }`),
+press on the square (`watching :mouse.button.dn until ...`),
 and then the three possible endings run side by side in a `par :any`.
 The first to end aborts the others, and its last value is the result:
 

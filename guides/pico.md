@@ -301,8 +301,9 @@ the last one) and moves the walker by a third of the screen per second.
 `pico.vs.*` compares positions and shapes: `pico.vs.pos.rect` says
 whether a point is inside a rectangle. Here the program has two phases,
 labeled `::out::` and `::over::`: each one draws the box with its color
-until a move of the mouse crosses the border (a `watching` with a
-filter), and then the loop goes to the other. No variable says where
+until a move of the mouse crosses the border (a `watching` of
+`:mouse.motion` `until` the mouse is over the box, or `while` it is), and
+then the loop goes to the other. No variable says where
 the mouse is: the phase is the line where the program is.
 
 `pico.get.mouse('%')` gives the mouse in the same mode as the box, so

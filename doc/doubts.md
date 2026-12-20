@@ -12,6 +12,9 @@ conservative side.
   string and each program filters with `is.deep`.
 - Choice: (a), decided by the author (#88), as the rule `tag-not-string`
   asks of environments.
+- After sub (lang, 2026-12-19), `??` compares texts by content again; the
+  ids stay tags (a category of the program, as `tag-not-string` asks), and
+  the IDE compares its texts with `??` again, not `is.deep`.
 - Details: an HTML id that is not a plain name (`grip-a`) names no element
   for the program: its events go to the nearest element with a plain id.
   The IDE samples are `sample_web`, ...
@@ -61,5 +64,3 @@ conservative side.
 - `frozen-literal-call`: only tables whose contents are all literals are
   `&[...]`; a table that reads a variable (`x=p.x`, `color=color`) stays a
   table made at each call. `web.fetch`'s `body` is computed: it stays.
-- `function-by-name`: `-> filter \{ over() }` in pico-17 stays: `over`
-  takes no argument, and the filter passes `it`.

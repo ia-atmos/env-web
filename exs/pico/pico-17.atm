@@ -16,11 +16,11 @@ task Box (color) {
 ;; passes to the other
 loop {
     ::out::
-    watching :mouse.motion -> filter \{ over() } {
+    watching :mouse.motion until over() {
         await Box(:white)
     }
     ::over::
-    watching :mouse.motion -> filter \{ !over() } {
+    watching :mouse.motion while over() {
         await Box(:red)
     }
 }

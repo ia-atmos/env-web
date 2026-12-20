@@ -11,10 +11,10 @@
 ;; gives it. An edited program goes to the compile server, at the address
 ;; that the page gives (`run` with serve.py, `run.cgi` on the site).
 
-import is, math, to, vector
+import math, to, vector
 
 val guide  = web.get(:guide,  "content")
-val static = is.deep(web.get(:static, "content"), "1")
+val static = web.get(:static, "content") ?? ("1")
 val server = web.get(:server, "content")
 
 func sample () {
@@ -71,7 +71,7 @@ task Guide () {
     }
 }
 
-pin side = if is.deep(guide, "") {
+pin side = if guide ?? ("") {
     spawn Samples()
 } else {
     spawn Guide()
@@ -86,7 +86,7 @@ loop {
             watching :click &[id=:run] {
                 web.set(:busy, "hidden", true)
                 val code = web.get(:code, "value")
-                if static && is.deep(code, web.get(:code, "attr.data-orig")) {
+                if static && (code ?? web.get(:code, "attr.data-orig")) {
                     ;; as the guide gives it: its page is already compiled
                     web.set(:log, "class.error", false)
                     web.set(:log, "text", "")

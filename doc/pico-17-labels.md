@@ -18,8 +18,8 @@ color: a phase mirror.
 ```
 loop {
     ::out::
-    watching :mouse.motion -> filter \{ over() } { await Box(:white) }
+    watching :mouse.motion until over() { await Box(:white) }
     ::over::
-    watching :mouse.motion -> filter \{ !over() } { await Box(:red) }
+    watching :mouse.motion while over() { await Box(:red) }
 }
 ```

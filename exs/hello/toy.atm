@@ -19,7 +19,7 @@ task Text (s) {
 var msg = "drag or click"       ;; the result of the last gesture
 loop {
     ;; 1. the result, until a press on the square
-    watching :mouse.button.dn -> filter \{ pico.vs.pos.rect(pico.get.mouse('!'), rect) } {
+    watching :mouse.button.dn until pico.vs.pos.rect(pico.get.mouse('!'), rect) {
         await Text(msg)
     }
     val click = pico.get.mouse('!')
