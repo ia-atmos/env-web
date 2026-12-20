@@ -150,14 +150,19 @@ disappear.
 
 @code birds-08.atm
 
-A bird that collides no longer disappears: it falls. In the branch of
-the collision, after `await :collided`, the next line spawns a `Dead`
-bird with its rectangle, in a pool of its own (`deads`), and the
-flying bird ends.
+A bird that collides no longer disappears: it falls. The life of the
+bird is now in two phases, with labels: `::alive::`, the flight, and
+`::dead::`, the fall. The drawing is spawned once, at the start, and
+lives through both phases.
 
-The dead bird falls until it reaches the ground (`until (rect.y >
-0.9)`). It is not in the pool `birds`, so the check
-of collisions never sees it: no flag says that a bird is dead.
+The flight is a `par` that is left only by a `goto`: the branch of the
+collision goes to `::dead::`, and the flight that leaves the screen goes
+to `::done::`, the end of the task. The fall goes down until the ground
+(`until (pub.rect.y > 0.9)`), and the task ends.
+
+The check of collisions compares only the birds that fly: `b1 ??
+::alive::` tells whether the task is at that label. No flag says that a
+bird is dead: the phase is where the task is.
 
 ### Exercises
 
@@ -168,10 +173,11 @@ of collisions never sees it: no flag says that a bird is dead.
 
 @code birds-09.atm
 
-After the fall, the dead bird stays on the ground for one second,
-blinking, and only then ends. The blink is written as it happens:
-inside `watching 1s`, a loop awaits 100ms showing nothing, and then
-draws the bird for 100ms (`watching 100ms { loop on :draw {...} }`).
+After the fall, the bird stays on the ground for one second, blinking,
+and only then ends: a third phase, `::blink::`. The drawing is now
+pinned, `pin draw = spawn {...}`, so that the blink can mute it: inside
+`watching 1s`, a loop mutes the drawing for 100ms (`mute draw(true)`)
+and unmutes it for 100ms.
 
 No variable holds "which phase am I in": the phase is the line where
 the task is.
@@ -188,8 +194,8 @@ the task is.
 A click on a flying bird draws a line from the bottom of the screen to
 it, while it flies.
 
-The block `do :Track {...}` awaits clicks and looks for a living bird
-under the mouse; when it finds one, `escape(:Track, b)` leaves the block
+The block `do :Track {...}` awaits clicks and looks for a bird under
+the mouse; when it finds one, `escape(:Track, b)` leaves the block
 with that bird as its value. Then `watching bird` runs until that
 task ends: the line follows the bird, by its rectangle
 (`bird.rect`), and disappears with it. The loop goes back to await the next click.
@@ -197,7 +203,7 @@ task ends: the line follows the bird, by its rectangle
 ### Exercises
 
 1. Start the line at the top left corner of the screen.
-2. Track a dead bird too: look for it in the pool `deads` as well.
+2. Track only a bird that flies (`b ?? ::alive::`), not one that falls.
 
 # 11. A pause
 
