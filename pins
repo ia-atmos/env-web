@@ -1,5 +1,5 @@
 # The versions of the other repositories that env-web is built and tested
 # with: the workflows (tests, site, published) and the compile server of
 # the site check out exactly these. Change a line to move to a newer one.
-lang 650b5132ee849ee5d3c249c628887b42faadbed0
-env-pico 0c69c810db9441d118775c55e62eba110103abfa
+lang a5742c5cda9ce64a560c622912fe777bd76dd21e
+env-pico 892881b84542214a3ac7c6d8b1b3f883ae5a4205
