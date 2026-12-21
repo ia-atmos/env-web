@@ -1,7 +1,7 @@
 pico.open()
 
 ;; a layer of 300x200 pixels, with a flag drawn on it once
-pin flag = pico.layer.empty [ dim=['!', w=300, h=200] ]
+pin flag = pico.layer.empty([ dim=['!', w=300, h=200] ])
 pico.set.layer(flag)
 pico.set.pencil &[ color=[ r=0x00, g=0x2B, b=0x7F ] ]
 pico.output.draw.rect &[ '%', x=0.00, y=0, w=0.33, h=1, anchor=:NW ]

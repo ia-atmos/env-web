@@ -94,7 +94,7 @@ def ship (shots, collide, pause=False):
     if not shots:
         s = rep(s, 'task Ship (shots) {', 'task Ship () {')
         s = rep(s, '''            loop on :key.dn &[key=V.ctl.shot] {
-                spawn @shots Shot [
+                spawn @shots Shot <- [
                     me  = me,
                     pos = pub.rect,
                     vy  = vel.y,

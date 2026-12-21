@@ -1,16 +1,16 @@
 pico.open()
 
 ;; the 16 frames of a sprite sheet of 4x4: down, up, right, left
-pin frames = pico.layer.images [
+pin frames = pico.layer.images([
     path="img/walk.png", sheet=['#', w=4, h=4],
-]
+])
 val right = [ 8, 9, 10, 11 ]
 var f = 0               ;; the current frame (0 to 3)
 var x = 0               ;; the position of the walker
 
 spawn {
     loop on :draw {
-        pico.output.draw.layer(frames@(right@f), ['%', x=x, y=0.5, w=0.2])
+        pico.output.draw.layer(frames[right[f]], ['%', x=x, y=0.5, w=0.2])
     }
 }
 par {

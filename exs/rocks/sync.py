@@ -26,12 +26,12 @@ def rep (s, a, b):
     return s.replace(a, b)
 
 ts = strip(read('ts.atm'), r'^import ', r'^\[Meteor=')
-ts = rep(ts, 'pin meteors = pico.layer.images [', 'pin meteors_img = pico.layer.images [')
-ts = rep(ts, 'meteors@frame', 'meteors_img@frame')
+ts = rep(ts, 'pin meteors = pico.layer.images <- [', 'pin meteors_img = pico.layer.images <- [')
+ts = rep(ts, 'meteors[frame]', 'meteors_img[frame]')
 ts = rep(ts, '#meteors', '#meteors_img')
 ts = rep(ts, 'pin ships = [', 'pin ships_cfg = [')
-ts = rep(ts, 'ships@(from.me)', 'ships_cfg@(from.me)')
-ts = rep(ts, 'val V = ships@me', 'val V = ships_cfg@me')
+ts = rep(ts, 'ships[from.me]', 'ships_cfg[from.me]')
+ts = rep(ts, 'val V = ships[me]', 'val V = ships_cfg[me]')
 
 bt = strip(read('battle.atm'), r'^import ', r'^val ts = import', r'^Battle\s*$')
 bt = bt.replace('ts.Ship(', 'Ship(').replace('ts.Meteor', 'Meteor')

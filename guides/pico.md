@@ -283,7 +283,7 @@ lifetime of what is drawn follows the structure of the program.
 
 `pico.layer.images` cuts a picture of a sprite sheet in frames: here
 4x4 frames of a walker, one direction per row. Indexing the result
-(`frames@i`) gives a frame, from 0.
+(`frames[i]`) gives a frame, from 0.
 
 One loop changes the frame every 150 ms, which moves the legs. The
 other awaits the clock (`loop us on :clock`, `us` microseconds since

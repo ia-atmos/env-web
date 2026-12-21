@@ -33,10 +33,10 @@ task Guide () {
     val info = vector.slices(r.text, "\n")
     val n = #info - 1                       ;; info@0 is the mode, then the titles
     web.set(:guides, "value", guide)
-    web.set(:mode,   "value", to.bytes(info@0))
+    web.set(:mode,   "value", to.bytes(info[0]))
     web.set(:mode,   "disabled", true)     ;; the mode is that of the guide
     loop k in (1,n+1) {
-        web.new(:option, [parent=:step, value=to.string(k), text=to.string(k) ++ ". " ++ info@(k)])
+        web.new(:option, [parent=:step, value=to.string(k), text=to.string(k) ++ ". " ++ info[k]])
     }
     web.set(:body, "class.guide", true)
 

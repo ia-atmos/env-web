@@ -7,7 +7,7 @@ func over () {
 
 task Box (color) {
     loop on :draw {
-        pico.set.pencil [ color=color ]
+        pico.set.pencil([ color=color ])
         pico.output.draw.rect(box)
     }
 }

@@ -15,7 +15,7 @@ task Thread (n) {
     val id = to.tag("t" ++ to.string(n), :name)
     val x  = to.tag("t" ++ to.string(n) ++ "_x", :name)
     web.new(:details, [id=id, parent=:tree, open=true,
-        web.new(:summary, [text = senders@(n % #senders) ++ ": thread " ++ to.string(n)]),
+        web.new(:summary, [text = senders[n % #senders] ++ ": thread " ++ to.string(n)]),
         web.new(:button,  [id=x, text="remove"]),
     ])
     defer {

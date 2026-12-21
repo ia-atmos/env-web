@@ -1,5 +1,5 @@
 ;; Drag, click, or cancel: a toy problem of Patrick Dubroy
-pico.open [ title="Drag, Click, or Cancel" ]
+pico.open([ title="Drag, Click, or Cancel" ])
 
 var rect = ['!', x=50, y=50, w=20, h=20]
 

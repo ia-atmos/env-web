@@ -172,7 +172,7 @@ workflow); **Published** says whether the published site is the current
 # Tests
 
 ```
-make tests          # or: tst/run.sh [name ...]
+make tests          # or: tst/run.sh([name ...])
 ```
 
 They build the examples and `tst/*.atm`, serve them, and drive each page

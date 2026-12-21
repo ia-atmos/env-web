@@ -20,14 +20,14 @@ pico.open &[
 ;; ---------------------------------------------------------------------------
 ;; OBJECTS (ts.atm): ships, shots and meteors
 
-pin meteors_img = pico.layer.images [
+pin meteors_img = pico.layer.images <- [
     path  = "imgs/meteor.gif",
     sheet = ['#', w=6, h=1],
 ]
 
 pin ships_cfg = [
     L = [
-        frames = pico.layer.images [
+        frames = pico.layer.images <- [
             path  = "imgs/ship-L.gif",
             sheet = ['#', w=1, h=4],
         ],
@@ -43,7 +43,7 @@ pin ships_cfg = [
         ],
     ],
     R = [
-        frames = pico.layer.images [
+        frames = pico.layer.images <- [
             path  = "imgs/ship-R.gif",
             sheet = ['#', w=1, h=4],
         ],
@@ -95,7 +95,7 @@ task Meteor (from) {
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(meteors_img@frame, pub.rect)
+                pico.output.draw.layer(meteors_img[frame], pub.rect)
             }
         }
     }
@@ -113,7 +113,7 @@ task Meteor (from) {
 val task Shot (from) {
     tag(pub, from.me)
     pico.output.sound "snds/shot.wav"
-    val vx = 0.33 * ships_cfg@(from.me).x.shot
+    val vx = 0.33 * ships_cfg[from.me].x.shot
     set pub.rect = [ '%', x=from.pos.x, y=from.pos.y, w=0.02, h=0.01 ]
 
     spawn {
@@ -132,7 +132,7 @@ val task Shot (from) {
 
 task Ship (shots) {
     val me = tag(pub)
-    val V = ships_cfg@me
+    val V = ships_cfg[me]
 
     set pub.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
@@ -141,8 +141,8 @@ task Ship (shots) {
 
     val task Key (k, dx, dy) {
         loop {
-            await :key.dn &[key=V.ctl.move@k]
-            set frame = V.ctl.frame@k
+            await :key.dn &[key=V.ctl.move[k]]
+            set frame = V.ctl.frame[k]
             set acc.x += dx
             set acc.y += dy
             defer {
@@ -150,7 +150,7 @@ task Ship (shots) {
                 set acc.x -= dx
                 set acc.y -= dy
             }
-            await :key.up &[key=V.ctl.move@k]
+            await :key.up &[key=V.ctl.move[k]]
         }
     }
     spawn {
@@ -166,7 +166,7 @@ task Ship (shots) {
     watching :collided {
         par {
             loop on :key.dn &[key=V.ctl.shot] {
-                spawn @shots Shot [
+                spawn @shots Shot <- [
                     me  = me,
                     pos = pub.rect,
                     vy  = vel.y,
@@ -186,7 +186,7 @@ task Ship (shots) {
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(V.frames@frame, pub.rect)
+                pico.output.draw.layer(V.frames[frame], pub.rect)
             }
         }
     }
@@ -200,7 +200,7 @@ task Ship (shots) {
         } with {
             loop on :draw {
                 pico.set.pencil &[ color=:red ]
-                pico.output.draw.oval [ '%', x=pub.rect.x, y=pub.rect.y, w=d, h=d ]
+                pico.output.draw.oval <- [ '%', x=pub.rect.x, y=pub.rect.y, w=d, h=d ]
             }
         }
     }
@@ -217,9 +217,9 @@ task Battle () {
         loop {
             val dt = math.random(1000, 5001)
             await (dt * 1ms)
-            spawn @meteors :M Meteor [
-                x = math.random [:W,:E],
-                y = math.random [:N,:S],
+            spawn @meteors :M Meteor <- [
+                x = math.random <- [:W,:E],
+                y = math.random <- [:N,:S],
             ]
         }
     }
@@ -328,7 +328,7 @@ loop {
     ;; battle terminates
     val winner = await battle
     if winner {
-        set points@winner += 1
+        set points[winner] += 1
     }
     await 1s
 }

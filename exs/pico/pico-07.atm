@@ -1,8 +1,8 @@
 pico.open()
-pico.set.scene [
+pico.set.scene([
     tile = [ '!', w=20, h=20 ],         ;; a tile has 20x20 pixels
     dim  = [ '#', w=5, h=5 ],           ;; the world has 5x5 tiles
-]
+])
 
 loop on :draw {
     pico.output.draw.rect &[ '#', x=3, y=3, w=1, h=1 ]

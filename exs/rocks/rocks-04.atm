@@ -12,7 +12,7 @@ pico.open &[
 
 pin ships_cfg = [
     L = [
-        frames = pico.layer.images [
+        frames = pico.layer.images <- [
             path  = "imgs/ship-L.gif",
             sheet = ['#', w=1, h=4],
         ],
@@ -28,7 +28,7 @@ pin ships_cfg = [
         ],
     ],
     R = [
-        frames = pico.layer.images [
+        frames = pico.layer.images <- [
             path  = "imgs/ship-R.gif",
             sheet = ['#', w=1, h=4],
         ],
@@ -56,7 +56,7 @@ task Move (rect, vel) {
 val task Shot (from) {
     tag(pub, from.me)
     pico.output.sound "snds/shot.wav"
-    val vx = 0.33 * ships_cfg@(from.me).x.shot
+    val vx = 0.33 * ships_cfg[from.me].x.shot
     set pub.rect = [ '%', x=from.pos.x, y=from.pos.y, w=0.02, h=0.01 ]
 
     spawn {
@@ -71,7 +71,7 @@ val task Shot (from) {
 
 task Ship (shots) {
     val me = tag(pub)
-    val V = ships_cfg@me
+    val V = ships_cfg[me]
 
     set pub.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
@@ -80,8 +80,8 @@ task Ship (shots) {
 
     val task Key (k, dx, dy) {
         loop {
-            await :key.dn &[key=V.ctl.move@k]
-            set frame = V.ctl.frame@k
+            await :key.dn &[key=V.ctl.move[k]]
+            set frame = V.ctl.frame[k]
             set acc.x += dx
             set acc.y += dy
             defer {
@@ -89,7 +89,7 @@ task Ship (shots) {
                 set acc.x -= dx
                 set acc.y -= dy
             }
-            await :key.up &[key=V.ctl.move@k]
+            await :key.up &[key=V.ctl.move[k]]
         }
     }
     spawn Key(:l, -0.1,  0)
@@ -99,7 +99,7 @@ task Ship (shots) {
 
     par {
         loop on :key.dn &[key=V.ctl.shot] {
-            spawn @shots Shot [
+            spawn @shots Shot <- [
                 me  = me,
                 pos = pub.rect,
                 vy  = vel.y,
@@ -119,7 +119,7 @@ task Ship (shots) {
         }
     } with {
         loop on :draw {
-            pico.output.draw.layer(V.frames@frame, pub.rect)
+            pico.output.draw.layer(V.frames[frame], pub.rect)
         }
     }
 }

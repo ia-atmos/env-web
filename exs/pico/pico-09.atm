@@ -17,5 +17,5 @@ loop e on :key.dn {
         :Arrow.Up    => { set src.y = src.y - 0.1 }
         :Arrow.Down  => { set src.y = src.y + 0.1 }
     }
-    pico.set.scene [ source=src ]
+    pico.set.scene([ source=src ])
 }
