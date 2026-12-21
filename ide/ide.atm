@@ -71,7 +71,7 @@ task Guide () {
     }
 }
 
-pin side = if guide ?? ("") {
+pin side = if #guide == 0 {
     spawn Samples()
 } else {
     spawn Guide()
