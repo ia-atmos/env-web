@@ -33,8 +33,12 @@ ts = rep(ts, 'pin ships = [', 'pin ships_cfg = [')
 ts = rep(ts, 'ships[from.me]', 'ships_cfg[from.me]')
 ts = rep(ts, 'val V = ships[me]', 'val V = ships_cfg[me]')
 
-bt = strip(read('battle.atm'), r'^import ', r'^val ts = import', r'^Battle\s*$')
+# battle.atm is a file as a task (`import task`): its body is the file
+bt = strip(read('battle.atm'), r'^import ', r'^val ts = import')
 bt = bt.replace('ts.Ship(', 'Ship(').replace('ts.Meteor', 'Meteor')
+bt = ('task Battle () {\n'
+      + ''.join(('    ' + l if l else l) + '\n' for l in bt.rstrip('\n').split('\n'))
+      + '}\n')
 
 mn = strip(read('main.atm'), r'^import ', r'^val Battle = import')
 mn = rep(mn, '"imgs/bg.png"', '"res/bg.png"')
